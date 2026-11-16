@@ -1,0 +1,58 @@
+{
+  "expo": {
+    "name": "Prayatna Companion",
+    "slug": "prayatna-companion",
+    "scheme": ["prayatna", "prayatna-companion"],
+    "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#4338CA"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "org.acm.prayatna.companion"
+    },
+    "android": {
+      "package": "org.acm.prayatna.companion",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "backgroundColor": "#4338CA",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/prayatna-companion-eas-id"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      "expo-splash-screen",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#4338CA"
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "prayatna-companion-eas-id"
+      }
+    }
+  }
+}

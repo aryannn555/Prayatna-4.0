@@ -1,0 +1,61 @@
+# Dependencies
+node_modules
+node_modules/
+**/node_modules/
+**/node_modules
+
+# Next.js build output
+.next/
+web/.next/
+**/.next/
+out/
+build/
+dist/
+
+# Expo / React Native
+.expo/
+mobile/.expo/
+web-build/
+expo-env.d.ts
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+/ios
+/android
+
+# Environment and sensitive keys
+.env
+.env*.local
+*.env
+**/.env
+**/.env*.local
+**/scripts/*.env
+!**/.env.example
+
+# CSV sensitive data
+scripts/failed-rows*.csv
+scripts/participants.csv
+*.csv
+!scripts/participants.csv.example
+
+# Logs and Debug
+*.log
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# TypeScript
+*.tsbuildinfo
+**/*.tsbuildinfo
+
+# Playwright & test reports
+test-results/
+playwright-report/
+blob-report/
+
+# OS files
+.DS_Store
+Thumbs.db
