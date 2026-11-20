@@ -26,6 +26,7 @@ import {
   deleteTeam,
   importTeamsCSV,
 } from '@/lib/actions/teams';
+import { parseSeatingLocation, formatSeatingLocation } from '@/lib/seating';
 import {
   Search,
   Plus,
@@ -34,6 +35,7 @@ import {
   Trash2,
   Check,
   X,
+  MapPin,
 } from 'lucide-react';
 import Papa from 'papaparse';
 
@@ -60,14 +62,18 @@ export default function TeamsPage() {
 
   // Add form state
   const [name, setName] = useState('');
-  const [room, setRoom] = useState('');
+  const [labNo, setLabNo] = useState('');
+  const [floor, setFloor] = useState('1st Floor');
+  const [block, setBlock] = useState('Block A');
   const [track, setTrack] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   // Inline edit state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [inlineName, setInlineName] = useState('');
-  const [inlineRoom, setInlineRoom] = useState('');
+  const [inlineLabNo, setInlineLabNo] = useState('');
+  const [inlineFloor, setInlineFloor] = useState('');
+  const [inlineBlock, setInlineBlock] = useState('');
   const [inlineTrack, setInlineTrack] = useState('');
 
   const loadTeams = useCallback(async () => {
@@ -101,11 +107,14 @@ export default function TeamsPage() {
     e.preventDefault();
     setSubmitting(true);
     try {
+      const room = formatSeatingLocation(labNo, floor, block);
       await createTeam({ name, room, track });
-      success('Team created successfully');
+      success('Team and lab seating assigned successfully');
       setAddModalOpen(false);
       setName('');
-      setRoom('');
+      setLabNo('');
+      setFloor('1st Floor');
+      setBlock('Block A');
       setTrack('');
       void loadTeams();
     } catch (err) {
@@ -116,20 +125,24 @@ export default function TeamsPage() {
   };
 
   const startInlineEdit = (team: TeamItem) => {
+    const seating = parseSeatingLocation(team.room);
     setEditingId(team.id);
     setInlineName(team.name);
-    setInlineRoom(team.room || '');
+    setInlineLabNo(seating?.labNo || team.room || '');
+    setInlineFloor(seating?.floor || '1st Floor');
+    setInlineBlock(seating?.block || 'Block A');
     setInlineTrack(team.track || '');
   };
 
   const saveInlineEdit = async (id: string) => {
     try {
+      const room = formatSeatingLocation(inlineLabNo, inlineFloor, inlineBlock);
       await updateTeam(id, {
         name: inlineName,
-        room: inlineRoom,
+        room,
         track: inlineTrack,
       });
-      success('Team updated');
+      success('Team updated successfully');
       setEditingId(null);
       void loadTeams();
     } catch (err) {
@@ -178,8 +191,8 @@ export default function TeamsPage() {
   return (
     <div className="space-y-6">
       <AdminHeader
-        title="Teams"
-        subtitle="Manage hackathon teams, assigned hacking rooms, and tracks"
+        title="Teams & Seating Allocation"
+        subtitle="Manage competition teams, assigned lab numbers, floor levels, and blocks"
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -205,7 +218,7 @@ export default function TeamsPage() {
           <Search className="w-4 h-4 absolute left-3 top-3 text-muted" />
           <input
             type="text"
-            placeholder="Search teams by name, room, track..."
+            placeholder="Search teams by name, lab, block, track..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full h-10 pl-9 pr-3 text-sm rounded-small border border-line bg-card focus:outline-none focus:ring-2 focus:ring-accent"
@@ -218,7 +231,7 @@ export default function TeamsPage() {
 
       {loading ? (
         <Card className="p-0">
-          <TableSkeleton rows={6} cols={5} />
+          <TableSkeleton rows={6} cols={6} />
         </Card>
       ) : filteredTeams.length === 0 ? (
         <EmptyState
@@ -232,8 +245,10 @@ export default function TeamsPage() {
           <TableHeader>
             <TableRow>
               <TableHead>Team Name</TableHead>
-              <TableHead>Room / Table</TableHead>
-              <TableHead>Challenge Track</TableHead>
+              <TableHead>Lab No.</TableHead>
+              <TableHead>Floor</TableHead>
+              <TableHead>Block</TableHead>
+              <TableHead>Track</TableHead>
               <TableHead>Members</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -241,6 +256,7 @@ export default function TeamsPage() {
           <TableBody>
             {filteredTeams.map((t) => {
               const isEditing = editingId === t.id;
+              const seating = parseSeatingLocation(t.room);
 
               return (
                 <TableRow key={t.id}>
@@ -261,15 +277,48 @@ export default function TeamsPage() {
                     {isEditing ? (
                       <input
                         type="text"
-                        placeholder="Lab 201"
-                        value={inlineRoom}
-                        onChange={(e) => setInlineRoom(e.target.value)}
-                        className="h-8 px-2 text-sm rounded border border-line bg-card focus:outline-none focus:ring-1 focus:ring-accent w-32"
+                        placeholder="Lab 101"
+                        value={inlineLabNo}
+                        onChange={(e) => setInlineLabNo(e.target.value)}
+                        className="h-8 px-2 text-sm rounded border border-line bg-card focus:outline-none focus:ring-1 focus:ring-accent w-24"
                       />
-                    ) : t.room ? (
-                      <span className="text-xs text-ink font-medium">{t.room}</span>
                     ) : (
-                      <span className="text-xs text-muted">TBD</span>
+                      <span className="text-xs font-semibold text-ink bg-black/5 px-2 py-1 rounded">
+                        {seating?.labNo || t.room || 'TBD'}
+                      </span>
+                    )}
+                  </TableCell>
+
+                  <TableCell>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        placeholder="1st Floor"
+                        value={inlineFloor}
+                        onChange={(e) => setInlineFloor(e.target.value)}
+                        className="h-8 px-2 text-sm rounded border border-line bg-card focus:outline-none focus:ring-1 focus:ring-accent w-24"
+                      />
+                    ) : (
+                      <span className="text-xs text-ink font-medium">
+                        {seating?.floor || 'Ground'}
+                      </span>
+                    )}
+                  </TableCell>
+
+                  <TableCell>
+                    {isEditing ? (
+                      <input
+                        type="text"
+                        placeholder="Block A"
+                        value={inlineBlock}
+                        onChange={(e) => setInlineBlock(e.target.value)}
+                        className="h-8 px-2 text-sm rounded border border-line bg-card focus:outline-none focus:ring-1 focus:ring-accent w-24"
+                      />
+                    ) : (
+                      <span className="text-xs text-muted font-medium inline-flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-accent" />
+                        {seating?.block || 'Main'}
+                      </span>
                     )}
                   </TableCell>
 
@@ -280,7 +329,7 @@ export default function TeamsPage() {
                         placeholder="AI / ML"
                         value={inlineTrack}
                         onChange={(e) => setInlineTrack(e.target.value)}
-                        className="h-8 px-2 text-sm rounded border border-line bg-card focus:outline-none focus:ring-1 focus:ring-accent w-36"
+                        className="h-8 px-2 text-sm rounded border border-line bg-card focus:outline-none focus:ring-1 focus:ring-accent w-32"
                       />
                     ) : t.track ? (
                       <Badge variant="accent">{t.track}</Badge>
@@ -318,7 +367,7 @@ export default function TeamsPage() {
                         <button
                           onClick={() => startInlineEdit(t)}
                           className="p-1.5 rounded-md hover:bg-black/5 text-muted hover:text-ink"
-                          title="Edit Inline"
+                          title="Edit Seating"
                         >
                           <Edit className="w-4 h-4" />
                         </button>
@@ -346,25 +395,44 @@ export default function TeamsPage() {
       <Modal
         isOpen={addModalOpen}
         onClose={() => setAddModalOpen(false)}
-        title="Add New Team"
+        title="Add New Team & Seating"
       >
         <form onSubmit={handleAddSubmit} className="space-y-4">
           <Input
             label="Team Name"
-            placeholder="ByteForce"
+            placeholder="e.g. CyberKnight"
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
           />
-          <Input
-            label="Room / Table Location"
-            placeholder="Auditorium - Table 14"
-            value={room}
-            onChange={(e) => setRoom(e.target.value)}
-          />
+
+          <div className="grid grid-cols-3 gap-3">
+            <Input
+              label="Lab No."
+              placeholder="e.g. Lab 101"
+              value={labNo}
+              onChange={(e) => setLabNo(e.target.value)}
+              required
+            />
+            <Input
+              label="Floor"
+              placeholder="e.g. 1st Floor"
+              value={floor}
+              onChange={(e) => setFloor(e.target.value)}
+              required
+            />
+            <Input
+              label="Block"
+              placeholder="e.g. Block A"
+              value={block}
+              onChange={(e) => setBlock(e.target.value)}
+              required
+            />
+          </div>
+
           <Input
             label="Challenge Track"
-            placeholder="AI / ML, Web3, IoT..."
+            placeholder="e.g. AI / Machine Learning"
             value={track}
             onChange={(e) => setTrack(e.target.value)}
           />
@@ -378,7 +446,7 @@ export default function TeamsPage() {
               Cancel
             </Button>
             <Button type="submit" loading={submitting}>
-              Create Team
+              Create Team & Assign Seating
             </Button>
           </div>
         </form>

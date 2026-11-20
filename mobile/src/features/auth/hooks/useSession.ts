@@ -11,11 +11,33 @@ export interface UseSessionReturn {
   mustChangePassword: boolean;
   isLoading: boolean;
   signOut: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
 }
 
 export function useSession(): UseSessionReturn {
   const [session, setSession] = useState<Session | null>(null);
+  const [profileMustChange, setProfileMustChange] = useState<boolean | null>(null);
+  const [profileRole, setProfileRole] = useState<UserRole | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const fetchProfile = useCallback(async (uid: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('must_change_password, role')
+        .eq('id', uid)
+        .single();
+
+      if (!error && data) {
+        setProfileMustChange(Boolean(data.must_change_password));
+        if (data.role) {
+          setProfileRole(data.role as UserRole);
+        }
+      }
+    } catch (err) {
+      console.warn('Could not load profile in useSession:', err);
+    }
+  }, []);
 
   useEffect(() => {
     let mounted = true;
@@ -24,7 +46,13 @@ export function useSession(): UseSessionReturn {
     supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
       if (mounted) {
         setSession(initialSession);
-        setIsLoading(false);
+        if (initialSession?.user?.id) {
+          void fetchProfile(initialSession.user.id).finally(() => {
+            if (mounted) setIsLoading(false);
+          });
+        } else {
+          setIsLoading(false);
+        }
       }
     });
 
@@ -34,7 +62,15 @@ export function useSession(): UseSessionReturn {
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
       if (mounted) {
         setSession(newSession);
-        setIsLoading(false);
+        if (newSession?.user?.id) {
+          void fetchProfile(newSession.user.id).finally(() => {
+            if (mounted) setIsLoading(false);
+          });
+        } else {
+          setProfileMustChange(null);
+          setProfileRole(null);
+          setIsLoading(false);
+        }
       }
     });
 
@@ -42,18 +78,28 @@ export function useSession(): UseSessionReturn {
       mounted = false;
       subscription.unsubscribe();
     };
-  }, []);
+  }, [fetchProfile]);
 
   const user = session?.user ?? null;
   const appMetadata = (user?.app_metadata ?? {}) as AppMetadata;
 
-  const role = (appMetadata.role as UserRole | undefined) ?? null;
+  const role = profileRole ?? (appMetadata.role as UserRole | undefined) ?? null;
   const mustChangePassword = Boolean(
-    appMetadata.must_change_password ?? user?.user_metadata?.must_change_password
+    profileMustChange !== null
+      ? profileMustChange
+      : (appMetadata.must_change_password ?? user?.user_metadata?.must_change_password)
   );
+
+  const refreshProfile = useCallback(async () => {
+    if (session?.user?.id) {
+      await fetchProfile(session.user.id);
+    }
+  }, [session?.user?.id, fetchProfile]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();
+    setProfileMustChange(null);
+    setProfileRole(null);
   }, []);
 
   return {
@@ -63,5 +109,6 @@ export function useSession(): UseSessionReturn {
     mustChangePassword,
     isLoading,
     signOut,
+    refreshProfile,
   };
 }

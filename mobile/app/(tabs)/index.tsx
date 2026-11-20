@@ -13,6 +13,7 @@ import {
   BellIcon,
   PinIcon,
   ChevronRightIcon,
+  UserIcon,
   ProfileSheet,
   NotificationPromptModal,
 } from '@/components';
@@ -23,6 +24,7 @@ import { useProblemTeaser } from '@/features/problems/api/useProblemTeaser';
 import { supabase } from '@/lib/supabase';
 import { useIsOffline } from '@/lib/useIsOffline';
 import { hasDismissedNotificationPrompt } from '@/lib/notifications';
+import { parseSeatingLocation, type SeatingLocation } from '@/lib/seating';
 import {
   getNowAndNext,
   formatTimeRange,
@@ -36,6 +38,8 @@ interface ProfileDetails {
   fullName: string;
   email: string;
   teamName: string | null;
+  teamTrack: string | null;
+  seating: SeatingLocation | null;
   busName: string | null;
   role: string;
 }
@@ -84,20 +88,27 @@ export default function HomeScreen() {
             full_name,
             email,
             role,
-            teams (name),
+            teams (id, name, room, track),
             buses (name)
           `)
           .eq('id', user?.id ?? '')
           .single();
 
         if (mounted && data) {
-          const teamInfo = data.teams as unknown as { name?: string } | null;
+          const teamInfo = data.teams as unknown as {
+            name?: string;
+            room?: string;
+            track?: string;
+          } | null;
           const busInfo = data.buses as unknown as { name?: string } | null;
+          const seating = parseSeatingLocation(teamInfo?.room);
 
           setProfileData({
             fullName: data.full_name || user?.user_metadata?.full_name || 'Participant',
             email: data.email || user?.email || '',
             teamName: teamInfo?.name || null,
+            teamTrack: teamInfo?.track || null,
+            seating,
             busName: busInfo?.name || null,
             role: data.role || role || 'participant',
           });
@@ -165,26 +176,82 @@ export default function HomeScreen() {
 
       {/* Header */}
       <View style={styles.topHeader}>
-        <TouchableOpacity
-          onPress={() => setProfileModalVisible(true)}
-          style={styles.headerInfo}
-          accessibilityRole="button"
-          accessibilityLabel="Open profile menu"
-        >
-          <Text style={typography.eyebrow}>PRAYATNA</Text>
+        <View style={styles.headerInfo}>
+          <Text style={typography.eyebrow}>PRAYATNA 4.0</Text>
           <Text style={typography.screenTitle}>Hi, {firstName}</Text>
-        </TouchableOpacity>
+        </View>
 
-        {/* Bell Button (44px) with Unread Dot */}
-        <TouchableOpacity
-          style={styles.bellButton}
-          onPress={() => router.push('/announcements')}
-          accessibilityRole="button"
-          accessibilityLabel="Open announcements"
-        >
-          <BellIcon size={22} color={colors.ink} />
-          {hasUnread && <View style={styles.unreadDot} />}
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          {/* Bell Button (44px) with Unread Dot */}
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={() => router.push('/announcements')}
+            accessibilityRole="button"
+            accessibilityLabel="Open announcements"
+          >
+            <BellIcon size={22} color={colors.ink} />
+            {hasUnread && <View style={styles.unreadDot} />}
+          </TouchableOpacity>
+
+          {/* User Profile Button (44px) */}
+          <TouchableOpacity
+            style={[styles.headerButton, styles.profileButton]}
+            onPress={() => setProfileModalVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Open user profile and settings"
+          >
+            <UserIcon size={20} color={colors.accent} />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* TEAM & LAB SEATING CARD */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeaderRow}>
+          <Text style={typography.sectionLabel}>MY TEAM & LAB SEATING</Text>
+          <TouchableOpacity onPress={() => setProfileModalVisible(true)}>
+            <Text style={[typography.captionMedium, { color: colors.accent }]}>
+              Profile
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        <Card onPress={() => setProfileModalVisible(true)}>
+          <View style={styles.teamCardHeader}>
+            <View style={styles.teamTitleBlock}>
+              <Text style={[typography.cardTitle, styles.teamNameText]}>
+                {profileData?.teamName || 'Team Assignment Pending'}
+              </Text>
+              {profileData?.teamTrack && (
+                <Badge label={profileData.teamTrack} variant="accent" />
+              )}
+            </View>
+            <ChevronRightIcon size={18} color={colors.muted} />
+          </View>
+
+          {profileData?.seating ? (
+            <View style={styles.homeSeatingGrid}>
+              <View style={styles.homeSeatingBox}>
+                <Text style={styles.homeSeatingLabel}>LAB NO.</Text>
+                <Text style={styles.homeSeatingValue}>{profileData.seating.labNo}</Text>
+              </View>
+              <View style={styles.homeSeatingDivider} />
+              <View style={styles.homeSeatingBox}>
+                <Text style={styles.homeSeatingLabel}>FLOOR</Text>
+                <Text style={styles.homeSeatingValue}>{profileData.seating.floor}</Text>
+              </View>
+              <View style={styles.homeSeatingDivider} />
+              <View style={styles.homeSeatingBox}>
+                <Text style={styles.homeSeatingLabel}>BLOCK</Text>
+                <Text style={styles.homeSeatingValue}>{profileData.seating.block}</Text>
+              </View>
+            </View>
+          ) : (
+            <Text style={[typography.caption, { color: colors.muted, marginTop: spacing[8] }]}>
+              Lab seating will be assigned by event coordinators shortly.
+            </Text>
+          )}
+        </Card>
       </View>
 
       {/* Events Error State */}
@@ -404,6 +471,8 @@ export default function HomeScreen() {
         name={profileData?.fullName}
         email={profileData?.email}
         teamName={profileData?.teamName}
+        teamTrack={profileData?.teamTrack}
+        seating={profileData?.seating}
         busName={profileData?.busName}
         role={profileData?.role}
         loading={loadingProfile}
@@ -446,6 +515,26 @@ const styles = StyleSheet.create({
   headerInfo: {
     flex: 1,
   },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[8],
+  },
+  headerButton: {
+    width: layout.minTouchTarget,
+    height: layout.minTouchTarget,
+    borderRadius: radius.pill,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.line,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+  },
+  profileButton: {
+    backgroundColor: colors.accentSoft,
+    borderColor: colors.accentBorder,
+  },
   bellButton: {
     width: layout.minTouchTarget,
     height: layout.minTouchTarget,
@@ -456,6 +545,56 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
+  },
+  teamCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  teamTitleBlock: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing[8],
+    flexWrap: 'wrap',
+  },
+  teamNameText: {
+    color: colors.ink,
+  },
+  homeSeatingGrid: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: colors.bg,
+    borderRadius: radius.small,
+    paddingVertical: spacing[12],
+    paddingHorizontal: spacing[12],
+    marginTop: spacing[12],
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  homeSeatingBox: {
+    flex: 1,
+    alignItems: 'center',
+  },
+  homeSeatingLabel: {
+    fontSize: 9,
+    fontFamily: typography.caption.fontFamily,
+    color: colors.muted,
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginBottom: 2,
+  },
+  homeSeatingValue: {
+    fontSize: 14,
+    fontFamily: typography.cardTitle.fontFamily,
+    color: colors.ink,
+    fontWeight: '700',
+  },
+  homeSeatingDivider: {
+    width: 1,
+    height: 26,
+    backgroundColor: colors.line,
   },
   unreadDot: {
     position: 'absolute',
