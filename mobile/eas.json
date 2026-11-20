@@ -15,27 +15,20 @@
       "android": {
         "buildType": "apk"
       },
-      "ios": {
-        "simulator": false
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://gdcqekasmdnbrufjhbmn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkY3Fla2FzbWRuYnJ1ZmpoYm1uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NjU5NzYsImV4cCI6MjEwOTQ0MTk3Nn0.ZT3reOZWqOjv5LPg0RgXUJ2EsCaRAoKpydA2nfizcjU"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "android": {
-        "buildType": "app-bundle"
+        "buildType": "apk"
       },
-      "ios": {
-        "simulator": false
-      }
-    }
-  },
-  "submit": {
-    "production": {
-      "ios": {
-        "appleId": "apple-dev@prayatna.acm.org",
-        "ascAppId": "1234567890",
-        "appleTeamId": "ABCD1234EF"
+      "env": {
+        "EXPO_PUBLIC_SUPABASE_URL": "https://gdcqekasmdnbrufjhbmn.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdkY3Fla2FzbWRuYnJ1ZmpoYm1uIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4NjU5NzYsImV4cCI6MjEwOTQ0MTk3Nn0.ZT3reOZWqOjv5LPg0RgXUJ2EsCaRAoKpydA2nfizcjU"
       }
     }
   }

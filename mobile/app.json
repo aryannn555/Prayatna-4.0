@@ -2,7 +2,10 @@
   "expo": {
     "name": "Prayatna Companion",
     "slug": "prayatna-companion",
-    "scheme": ["prayatna", "prayatna-companion"],
+    "scheme": [
+      "prayatna",
+      "prayatna-companion"
+    ],
     "version": "1.0.0",
     "runtimeVersion": {
       "policy": "appVersion"
@@ -11,7 +14,7 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/splash.png",
+      "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#4338CA"
     },
@@ -33,9 +36,6 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "updates": {
-      "url": "https://u.expo.dev/prayatna-companion-eas-id"
-    },
     "plugins": [
       "expo-router",
       "expo-secure-store",
@@ -50,9 +50,15 @@
       ]
     ],
     "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
       "eas": {
-        "projectId": "prayatna-companion-eas-id"
+        "projectId": "f981f86a-7c3c-4a6c-a63f-2b8d07ac748e"
       }
-    }
+    },
+    "owner": "galeechbalakkk"
   }
 }
