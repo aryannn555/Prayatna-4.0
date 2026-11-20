@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1066333308610",
+    "project_id": "prayatna-8de2d",
+    "storage_bucket": "prayatna-8de2d.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1066333308610:android:ab26088c6375d8870d9d5b",
+        "android_client_info": {
+          "package_name": "org.acm.prayatna.companion"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDpFPEDr83dWvUs1fqQjKA4JD1KiN64cWs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

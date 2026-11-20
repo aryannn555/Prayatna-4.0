@@ -34,6 +34,10 @@ expo-env.d.ts
 **/.env*.local
 **/scripts/*.env
 !**/.env.example
+*service-account*.json
+**/*service-account*.json
+*fcm*.json
+**/*fcm*.json
 
 # CSV sensitive data
 scripts/failed-rows*.csv
