@@ -1,6 +1,7 @@
 'use server';
 
 import { supabaseAdmin, verifyAdminCaller } from '@/lib/supabaseAdmin';
+import { sendPushNotification } from '@/lib/pushNotifications';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 
@@ -57,6 +58,20 @@ export async function createAnnouncement(formData: {
     .single();
 
   if (error) throw error;
+
+  if (validated.notify) {
+    const audience = validated.busId ? `bus:${validated.busId}` : 'all';
+    await sendPushNotification({
+      title: validated.title.trim(),
+      body: validated.body.trim(),
+      audience,
+      data: {
+        type: validated.busId ? 'bus_delay' : 'announcement',
+        announcementId: data.id,
+      },
+      callerId: admin.id,
+    });
+  }
 
   revalidatePath('/admin/announcements');
   revalidatePath('/admin');
