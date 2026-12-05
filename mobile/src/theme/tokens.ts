@@ -1,39 +1,53 @@
 export const colors = {
-  bg: '#F5F6F8',
-  card: '#FFFFFF',
-  ink: '#0B1020',
-  muted: '#5B6478',
-  line: '#E6E8EE',
-  accent: '#4338CA',
-  accentSoft: '#EEF0FF',
-  accentBorder: '#D9DDFB',
-  success: '#0B6B45',
-  successSoft: '#E3F6EC',
-  warning: '#8A5A00',
-  warningSoft: '#FFF3D6',
-  danger: '#E5484D',
-  dark: '#0B1020',
-  darkText: '#C3C8D6',
-  darkTrack: '#2A3047',
-  darkFill: '#818CF8',
-  darkChip: '#1D2440',
+  // Core Crimson-Obsidian F1 surfaces
+  bg: '#0E1016',
+  card: '#161822',
+  cardElevated: '#1D202C',
+  dock: '#21242E',
+  ink: '#F8FAFC',
+  white: '#FFFFFF',
+  muted: '#8E94A8',
+  line: '#262938',
+
+  // Primary F1 Racing Red accents
+  accent: '#FF1801',
+  accentDeep: '#7A0A0C',
+  accentGlow: '#B91C1C',
+  accentSoft: 'rgba(255, 24, 1, 0.14)',
+  accentBorder: 'rgba(255, 24, 1, 0.36)',
+
+  // Status tokens tuned for high-contrast dark surfaces
+  success: '#10D28E',
+  successSoft: 'rgba(16, 210, 142, 0.14)',
+  warning: '#FBBF24',
+  warningSoft: 'rgba(251, 191, 36, 0.14)',
+  danger: '#FF3B30',
+  dangerSoft: 'rgba(255, 59, 48, 0.15)',
+
+  // Hero / Telemetry / Dark container tokens
+  dark: '#141118',
+  darkText: '#B4B9C9',
+  darkTrack: '#262938',
+  darkFill: '#FF1801',
+  darkChip: '#1E212E',
 
   // Semantic / backward-compatible aliases
-  successBg: '#E3F6EC',
-  warningBg: '#FFF3D6',
-  darkCard: '#0B1020',
-  darkCardText: '#C3C8D6',
-  progressTrack: '#2A3047',
-  progressFill: '#818CF8',
+  successBg: 'rgba(16, 210, 142, 0.14)',
+  warningBg: 'rgba(251, 191, 36, 0.14)',
+  darkCard: '#141118',
+  darkCardText: '#B4B9C9',
+  progressTrack: '#262938',
+  progressFill: '#FF1801',
 } as const;
 
 export type ColorToken = keyof typeof colors;
 
 export const radius = {
-  hero: 20,
+  hero: 22,
   card: 16,
-  small: 14,
-  pill: 22,
+  small: 12,
+  pill: 24,
+  dock: 28,
 } as const;
 
 // Alias for plural consistency
@@ -43,6 +57,7 @@ export const radii = {
   small: radius.small,
   pill: radius.pill,
   chip: radius.pill,
+  dock: radius.dock,
 } as const;
 
 export type RadiusToken = keyof typeof radius;
@@ -61,8 +76,8 @@ export const spacing = {
 
 export const layout = {
   screenPadding: 20,
-  topInset: 56,
-  tabBarHeight: 84,
+  topInset: 54,
+  tabBarHeight: 94,
   minTouchTarget: 44,
   buttonHeight: 52,
   iconStrokeWidth: 1.8,

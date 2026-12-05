@@ -11,7 +11,7 @@ import {
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { colors, radius, spacing, typography, layout } from '@/theme';
-import { Button, CheckCircleIcon, AlertCircleIcon } from '@/components';
+import { Button, CheckCircleIcon, AlertCircleIcon, CrimsonAtmosphere, CrimsonDivider } from '@/components';
 import { supabase } from '@/lib/supabase';
 
 export default function ForgotPasswordScreen() {
@@ -76,16 +76,18 @@ export default function ForgotPasswordScreen() {
       style={styles.keyboardContainer}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <CrimsonAtmosphere height={280} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
           <Text style={typography.eyebrow}>ACCOUNT RECOVERY</Text>
-          <Text style={typography.screenTitle}>Reset password</Text>
+          <Text style={[typography.screenTitle, { marginTop: spacing[4] }]}>Reset Password</Text>
           <Text style={[typography.body, { color: colors.muted, marginTop: spacing[4] }]}>
             Enter your email and we will send you a recovery link to restore access.
           </Text>
+          <CrimsonDivider intensity="strong" style={{ marginTop: spacing[14] }} />
         </View>
 
         {errorMessage && (
@@ -181,7 +183,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
     borderColor: colors.danger,
     borderRadius: radius.small,

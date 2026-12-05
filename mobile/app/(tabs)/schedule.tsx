@@ -7,10 +7,10 @@ import {
   ScrollView,
   type LayoutChangeEvent,
 } from 'react-native';
-import { colors, spacing, typography } from '@/theme';
+import { colors, spacing, typography, fontFamilies } from '@/theme';
 import {
   Screen,
-  Chip,
+  CurvedTabs,
   Badge,
   Card,
   SkeletonCard,
@@ -39,7 +39,6 @@ export default function ScheduleScreen() {
     return Array.from(daysSet).sort((a, b) => a - b);
   }, [events]);
 
-  // Determine initial day based on active or upcoming event without effect setState
   const [activeTabDay, setActiveTabDay] = useState<number | null>(null);
 
   const defaultDay = useMemo(() => {
@@ -75,8 +74,16 @@ export default function ScheduleScreen() {
     }
   }, [currentEventId, filteredEvents]);
 
-  // Modal detail sheet
   const [selectedEvent, setSelectedEvent] = useState<EventRow | null>(null);
+
+  const dayTabs = useMemo(
+    () =>
+      availableDays.map((d) => ({
+        key: String(d),
+        label: `Day ${d}`,
+      })),
+    [availableDays]
+  );
 
   return (
     <Screen
@@ -86,23 +93,21 @@ export default function ScheduleScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={typography.eyebrow}>EVENT TIMELINE</Text>
-        <Text style={typography.screenTitle}>Schedule</Text>
+        <Text style={typography.eyebrow}>RACE WEEKEND ITINERARY</Text>
+        <View style={styles.titleRow}>
+          <Text style={typography.screenTitle}>Schedule</Text>
+          <Text style={typography.screenSubtitleLight}>2026</Text>
+        </View>
       </View>
 
-      {/* Day Selector Chips */}
-      {availableDays.length > 1 && (
-        <View style={styles.chipsRow}>
-          {availableDays.map((d) => (
-            <Chip
-              key={d}
-              label={`Day ${d}`}
-              active={selectedDay === d}
-              onPress={() => setActiveTabDay(d)}
-              icon={<CalendarIcon size={16} color={selectedDay === d ? colors.card : colors.ink} />}
-            />
-          ))}
-        </View>
+      {/* Curved Red-Line Day Selector Tabs */}
+      {dayTabs.length > 0 && (
+        <CurvedTabs
+          tabs={dayTabs}
+          activeKey={String(selectedDay)}
+          onSelect={(key) => setActiveTabDay(Number(key))}
+          style={styles.curvedTabs}
+        />
       )}
 
       {/* Loading Skeletons */}
@@ -156,7 +161,7 @@ export default function ScheduleScreen() {
                   eventPositions.current[item.id] = e.nativeEvent.layout.y;
                 }}
               >
-                {/* Left Column: Time & Timeline Indicator */}
+                {/* Left Column: Time */}
                 <View style={styles.timeColumn}>
                   <Text
                     style={[
@@ -192,7 +197,7 @@ export default function ScheduleScreen() {
                     <View
                       style={[
                         styles.axisLine,
-                        isPast && styles.linePast,
+                        isNow && styles.lineNow,
                       ]}
                     />
                   )}
@@ -207,6 +212,8 @@ export default function ScheduleScreen() {
                     accessibilityLabel={`View details for ${item.title}`}
                   >
                     <Card
+                      variant={isNow ? 'tinted' : 'default'}
+                      redUnderline={isNow || !isPast}
                       style={[
                         styles.card,
                         isNow && styles.cardNow,
@@ -215,10 +222,16 @@ export default function ScheduleScreen() {
                     >
                       <View style={styles.cardHeader}>
                         <View style={styles.badgeGroup}>
-                          {isNow && <Badge label="NOW" variant="accent" />}
+                          {isNow && <Badge label="LIVE NOW" variant="accent" />}
                           <Badge
                             label={item.kind.toUpperCase()}
-                            variant={item.kind === 'hacking' ? 'success' : item.kind === 'judging' ? 'warning' : 'neutral'}
+                            variant={
+                              item.kind === 'hacking'
+                                ? 'success'
+                                : item.kind === 'judging'
+                                ? 'warning'
+                                : 'neutral'
+                            }
                           />
                         </View>
                       </View>
@@ -279,11 +292,15 @@ export default function ScheduleScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: spacing[16],
+    marginBottom: spacing[12],
   },
-  chipsRow: {
+  titleRow: {
     flexDirection: 'row',
+    alignItems: 'baseline',
     gap: spacing[8],
+    marginTop: 2,
+  },
+  curvedTabs: {
     marginBottom: spacing[20],
   },
   loadingContainer: {
@@ -304,18 +321,20 @@ const styles = StyleSheet.create({
   },
   timeText: {
     ...typography.captionMedium,
-    color: colors.ink,
+    color: colors.white,
     fontSize: 13,
+    fontVariant: ['tabular-nums'],
   },
   timeTextNow: {
     color: colors.accent,
-    fontFamily: 'Inter_700Bold',
+    fontFamily: fontFamilies.bold,
   },
   timeSubText: {
     ...typography.caption,
     color: colors.muted,
     fontSize: 11,
     marginTop: 2,
+    fontVariant: ['tabular-nums'],
   },
   axisContainer: {
     width: 20,
@@ -340,25 +359,25 @@ const styles = StyleSheet.create({
   dotNow: {
     borderColor: colors.accent,
     backgroundColor: colors.accentSoft,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    marginTop: 2,
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    marginTop: 1,
   },
   dotNowInner: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
     backgroundColor: colors.accent,
   },
   axisLine: {
-    width: 2,
+    width: 1.5,
     flex: 1,
     backgroundColor: colors.line,
     marginVertical: 2,
   },
-  linePast: {
-    backgroundColor: colors.line,
+  lineNow: {
+    backgroundColor: colors.accentBorder,
   },
   eventCardWrapper: {
     flex: 1,
@@ -369,13 +388,12 @@ const styles = StyleSheet.create({
     padding: spacing[14],
   },
   cardNow: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: colors.accent,
-    backgroundColor: colors.card,
   },
   cardPast: {
-    opacity: 0.65,
-    backgroundColor: colors.bg,
+    opacity: 0.55,
+    backgroundColor: 'rgba(255, 255, 255, 0.02)',
   },
   cardHeader: {
     flexDirection: 'row',
@@ -388,30 +406,34 @@ const styles = StyleSheet.create({
     gap: spacing[8],
   },
   cardTitle: {
-    color: colors.ink,
+    color: colors.white,
     marginBottom: spacing[4],
   },
   cardTitleNow: {
-    color: colors.accent,
+    color: colors.white,
   },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: spacing[8],
     marginTop: spacing[4],
   },
   locationTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[4],
-    maxWidth: 130,
+    gap: 4,
+    maxWidth: 160,
   },
   locationText: {
     ...typography.caption,
     color: colors.muted,
+    fontSize: 11,
   },
   locationTextNow: {
-    color: colors.accent,
+    color: '#FF5C4D',
+    fontFamily: fontFamilies.medium,
   },
   textMuted: {
     color: colors.muted,

@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
@@ -9,6 +10,7 @@ import {
   Inter_600SemiBold,
   Inter_700Bold,
 } from '@expo-google-fonts/inter';
+import { Michroma_400Regular } from '@expo-google-fonts/michroma';
 import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import { queryClient, asyncStoragePersister } from '@/lib/queryClient';
 import { useSession } from '@/features/auth';
@@ -92,6 +94,7 @@ function RootNavigator() {
 
   return (
     <View style={styles.container}>
+      <StatusBar style="light" />
       <NotificationBanner />
       <Stack
         screenOptions={{
@@ -121,6 +124,7 @@ export default function RootLayout() {
     Inter_500Medium,
     Inter_600SemiBold,
     Inter_700Bold,
+    Michroma_400Regular,
   });
 
   const { isLoading: sessionLoading } = useSession();

@@ -45,7 +45,7 @@ export function Button({
 
   const spinnerColor =
     variant === 'primary' || variant === 'danger'
-      ? colors.card
+      ? colors.white
       : colors.accent;
 
   const containerStyle = {
@@ -93,7 +93,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     height: layout.buttonHeight,
-    borderRadius: radius.small,
+    borderRadius: radius.pill,
     paddingHorizontal: spacing[20],
     flexDirection: 'row',
     alignItems: 'center',
@@ -101,13 +101,13 @@ const styles = StyleSheet.create({
     gap: spacing[8],
   },
   disabled: {
-    opacity: 0.5,
+    opacity: 0.45,
   },
   primaryContainer: {
     backgroundColor: colors.accent,
   },
   secondaryContainer: {
-    backgroundColor: colors.accentSoft,
+    backgroundColor: colors.cardElevated,
     borderWidth: 1,
     borderColor: colors.accentBorder,
   },
@@ -121,15 +121,15 @@ const styles = StyleSheet.create({
     ...typography.button,
   },
   primaryText: {
-    color: colors.card,
+    color: colors.white,
   },
   secondaryText: {
-    color: colors.accent,
+    color: colors.white,
   },
   ghostText: {
-    color: colors.accent,
+    color: colors.muted,
   },
   dangerText: {
-    color: colors.card,
+    color: colors.white,
   },
 });

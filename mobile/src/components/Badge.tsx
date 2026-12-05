@@ -57,10 +57,10 @@ const styles = StyleSheet.create({
   },
   text: {
     ...typography.captionMedium,
-    fontSize: 11,
+    fontSize: 10,
     lineHeight: 14,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
+    letterSpacing: 0.7,
   },
   successContainer: {
     backgroundColor: colors.successSoft,
@@ -78,16 +78,16 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentSoft,
   },
   accentText: {
-    color: colors.accent,
+    color: '#FF5C4D',
   },
   neutralContainer: {
-    backgroundColor: colors.line,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   neutralText: {
-    color: colors.muted,
+    color: colors.darkText,
   },
   dangerContainer: {
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.dangerSoft,
   },
   dangerText: {
     color: colors.danger,

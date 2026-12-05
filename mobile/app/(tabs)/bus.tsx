@@ -5,6 +5,7 @@ import { colors, spacing, typography } from '@/theme';
 import {
   Screen,
   Chip,
+  CurvedTabs,
   SkeletonCard,
   EmptyState,
   ErrorState,
@@ -99,8 +100,11 @@ export default function BusScreen() {
     return (
       <Screen scrollable>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>PRAYATNA 4.0</Text>
-          <Text style={styles.screenTitle}>Bus Tracker</Text>
+          <Text style={styles.eyebrow}>PADDOCK SHUTTLE</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.screenTitle}>Shuttle</Text>
+            <Text style={typography.screenSubtitleLight}>Circuit</Text>
+          </View>
         </View>
         <SkeletonCard />
         <SkeletonCard />
@@ -113,8 +117,11 @@ export default function BusScreen() {
     return (
       <Screen scrollable onRefresh={handleRefresh}>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>PRAYATNA 4.0</Text>
-          <Text style={styles.screenTitle}>Bus Tracker</Text>
+          <Text style={styles.eyebrow}>PADDOCK SHUTTLE</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.screenTitle}>Shuttle</Text>
+            <Text style={typography.screenSubtitleLight}>Circuit</Text>
+          </View>
         </View>
         <ErrorState
           title="Could not load bus routes"
@@ -130,8 +137,11 @@ export default function BusScreen() {
     return (
       <Screen scrollable onRefresh={handleRefresh}>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>PRAYATNA 4.0</Text>
-          <Text style={styles.screenTitle}>Bus Tracker</Text>
+          <Text style={styles.eyebrow}>PADDOCK SHUTTLE</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.screenTitle}>Shuttle</Text>
+            <Text style={typography.screenSubtitleLight}>Circuit</Text>
+          </View>
         </View>
         <EmptyState
           title="Bus details will be shared soon"
@@ -150,46 +160,58 @@ export default function BusScreen() {
     >
       {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.eyebrow}>PRAYATNA 4.0</Text>
-        <Text style={styles.screenTitle}>Bus Routes</Text>
+        <Text style={styles.eyebrow}>PADDOCK SHUTTLE</Text>
+        <View style={styles.titleRow}>
+          <Text style={styles.screenTitle}>Shuttle</Text>
+          <Text style={typography.screenSubtitleLight}>Circuit</Text>
+        </View>
       </View>
 
-      {/* Bus Selector Chips */}
+      {/* Bus Selector (Curved Tabs when <= 3 routes, scrollable chips otherwise) */}
       <View style={styles.chipsSection}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chipsContainer}
-        >
-          {buses.map((bus) => (
-            <Chip
-              key={bus.id}
-              label={bus.name}
-              active={bus.id === activeBusId}
-              onPress={() => setSelectedBusId(bus.id)}
-              testID={`bus-chip-${bus.id}`}
-            />
-          ))}
-        </ScrollView>
+        {buses.length <= 3 && activeBusId ? (
+          <CurvedTabs
+            tabs={buses.map((b) => ({ key: b.id, label: b.name }))}
+            activeKey={activeBusId}
+            onSelect={(id) => setSelectedBusId(id)}
+          />
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.chipsContainer}
+          >
+            {buses.map((bus) => (
+              <Chip
+                key={bus.id}
+                label={bus.name}
+                active={bus.id === activeBusId}
+                onPress={() => setSelectedBusId(bus.id)}
+                testID={`bus-chip-${bus.id}`}
+              />
+            ))}
+          </ScrollView>
+        )}
       </View>
 
       {/* Delay Alert Banner (if announcement within last 3 hours exists) */}
       <BusDelayBanner announcement={delayAnnouncement ?? null} />
+
+      {/* Interactive Equirectangular Route Map ("Circuit" Vector Style) */}
+      {stops.length > 0 ? (
+        <RouteMap stops={stops} testID="route-map" />
+      ) : stopsLoading ? (
+        <SkeletonCard />
+      ) : null}
 
       {/* 'Your Bus' Tinted Card */}
       {activeBusId ? (
         <YourBusCard
           currentBusId={activeBusId}
           userBus={userBus}
+          totalStops={stops.length}
           testID="your-bus-card"
         />
-      ) : null}
-
-      {/* Interactive Equirectangular Route Map */}
-      {stops.length > 0 ? (
-        <RouteMap stops={stops} testID="route-map" />
-      ) : stopsLoading ? (
-        <SkeletonCard />
       ) : null}
 
       {/* Stop List with Live Departed Timings & Open in Maps */}
@@ -207,7 +229,13 @@ export default function BusScreen() {
 
 const styles = StyleSheet.create({
   header: {
-    marginBottom: spacing[16],
+    marginBottom: spacing[12],
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing[8],
+    marginTop: 2,
   },
   eyebrow: {
     ...typography.eyebrow,
@@ -215,8 +243,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing[4],
   },
   screenTitle: {
-    ...typography.h1,
-    color: colors.ink,
+    ...typography.screenTitle,
+    color: colors.white,
   },
   chipsSection: {
     marginBottom: spacing[16],

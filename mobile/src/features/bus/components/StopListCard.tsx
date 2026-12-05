@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     borderRadius: 5,
     backgroundColor: colors.accent,
     borderWidth: 2,
-    borderColor: colors.card,
+    borderColor: colors.white,
   },
   departedTrackDot: {
     backgroundColor: colors.line,

@@ -11,8 +11,8 @@ import {
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { colors, radius, spacing, typography, layout } from '@/theme';
-import { Button, EyeIcon, EyeOffIcon, AlertCircleIcon } from '@/components';
+import { colors, radius, spacing, typography, layout, fontFamilies } from '@/theme';
+import { Button, EyeIcon, EyeOffIcon, AlertCircleIcon, CrimsonAtmosphere, CrimsonDivider } from '@/components';
 import { supabase } from '@/lib/supabase';
 
 export default function LoginScreen() {
@@ -70,17 +70,22 @@ export default function LoginScreen() {
       style={styles.keyboardContainer}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <CrimsonAtmosphere height={300} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Text style={typography.eyebrow}>PRAYATNA 4.0</Text>
-          <Text style={typography.screenTitle}>Sign in</Text>
+          <View style={styles.brandRow}>
+            <Text style={styles.brandTitle}>Prayatna</Text>
+            <Text style={styles.brandYear}>4.0</Text>
+          </View>
+          <Text style={[typography.screenTitle, { marginTop: spacing[10] }]}>Driver Sign In</Text>
           <Text style={[typography.body, { color: colors.muted, marginTop: spacing[4] }]}>
-            Enter your registered email and credentials to enter the hackathon companion.
+            Enter your registered email and credentials to access your team garage & live timing.
           </Text>
+          <CrimsonDivider intensity="strong" style={{ marginTop: spacing[16] }} />
         </View>
 
         {errorMessage && (
@@ -181,11 +186,28 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: spacing[24],
   },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing[8],
+  },
+  brandTitle: {
+    fontFamily: fontFamilies.racing,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.white,
+  },
+  brandYear: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.darkText,
+  },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
     borderColor: colors.danger,
     borderRadius: radius.small,

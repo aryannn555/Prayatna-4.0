@@ -20,6 +20,8 @@ import {
   CheckCircleIcon,
   CircleIcon,
   AlertCircleIcon,
+  CrimsonAtmosphere,
+  CrimsonDivider,
 } from '@/components';
 import { supabase } from '@/lib/supabase';
 import { checkPasswordRules } from '@/features/auth/utils/passwordRules';
@@ -91,6 +93,7 @@ export default function ChangePasswordScreen() {
       style={styles.keyboardContainer}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <CrimsonAtmosphere height={280} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -98,10 +101,11 @@ export default function ChangePasswordScreen() {
       >
         <View style={styles.header}>
           <Text style={typography.eyebrow}>SECURITY REQUIREMENT</Text>
-          <Text style={typography.screenTitle}>Create New Password</Text>
+          <Text style={[typography.screenTitle, { marginTop: spacing[4] }]}>Create New Password</Text>
           <Text style={[typography.body, { color: colors.muted, marginTop: spacing[4] }]}>
             Before accessing the event, please set a private password to secure your account.
           </Text>
+          <CrimsonDivider intensity="strong" style={{ marginTop: spacing[14] }} />
         </View>
 
         {errorMessage && (
@@ -269,7 +273,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
     borderColor: colors.danger,
     borderRadius: radius.small,

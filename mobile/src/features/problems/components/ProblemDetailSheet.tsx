@@ -99,7 +99,7 @@ export function ProblemDetailSheet({
               title="Share Problem"
               onPress={handleShare}
               variant="primary"
-              icon={<ShareIcon size={18} color={colors.card} />}
+              icon={<ShareIcon size={18} color={colors.white} />}
               testID="share-problem-button"
             />
           </View>
@@ -112,25 +112,29 @@ export function ProblemDetailSheet({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(11, 16, 32, 0.45)',
+    backgroundColor: 'rgba(6, 7, 11, 0.78)',
     justifyContent: 'flex-end',
   },
   dismissOverlay: {
     flex: 1,
   },
   sheetContainer: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.cardElevated,
     borderTopLeftRadius: radius.hero,
     borderTopRightRadius: radius.hero,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: 'rgba(255, 24, 1, 0.25)',
     paddingTop: spacing[12],
     paddingHorizontal: layout.screenPadding,
     paddingBottom: spacing[24],
     maxHeight: '85%',
-    shadowColor: colors.dark,
+    shadowColor: '#000000',
     shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.1,
-    shadowRadius: 12,
-    elevation: 8,
+    shadowOpacity: 0.4,
+    shadowRadius: 14,
+    elevation: 10,
   },
   dragHandle: {
     width: 36,

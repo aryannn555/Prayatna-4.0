@@ -78,17 +78,17 @@ export function NotificationPromptModal({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(11, 16, 32, 0.65)',
+    backgroundColor: 'rgba(6, 7, 10, 0.8)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: layout.screenPadding,
   },
   card: {
     width: '100%',
-    backgroundColor: colors.card,
-    borderRadius: radius.card,
+    backgroundColor: colors.cardElevated,
+    borderRadius: radius.hero,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.accentBorder,
     padding: spacing[24],
     alignItems: 'center',
   },

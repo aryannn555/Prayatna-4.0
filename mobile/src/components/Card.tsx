@@ -7,11 +7,13 @@ import {
   type StyleProp,
 } from 'react-native';
 import { colors, radius, spacing } from '@/theme';
+import { CrimsonDivider } from './CrimsonDivider';
 
 export interface CardProps {
   children: React.ReactNode;
   variant?: 'default' | 'dark' | 'tinted';
   hero?: boolean;
+  redUnderline?: boolean;
   style?: StyleProp<ViewStyle>;
   onPress?: () => void;
   testID?: string;
@@ -23,6 +25,7 @@ export function Card({
   children,
   variant = 'default',
   hero = false,
+  redUnderline = true,
   style,
   onPress,
   testID,
@@ -44,6 +47,17 @@ export function Card({
     style,
   ];
 
+  const innerContent = (
+    <>
+      {children}
+      {redUnderline && (
+        <View style={styles.bottomEdgeFade} pointerEvents="none">
+          <CrimsonDivider intensity={variant === 'tinted' || variant === 'dark' ? 'strong' : 'subtle'} />
+        </View>
+      )}
+    </>
+  );
+
   if (onPress) {
     return (
       <TouchableOpacity
@@ -54,7 +68,7 @@ export function Card({
         accessibilityRole={accessibilityRole ?? 'button'}
         accessibilityLabel={accessibilityLabel}
       >
-        {children}
+        {innerContent}
       </TouchableOpacity>
     );
   }
@@ -65,7 +79,7 @@ export function Card({
       testID={testID}
       accessibilityLabel={accessibilityLabel}
     >
-      {children}
+      {innerContent}
     </View>
   );
 }
@@ -74,20 +88,27 @@ const styles = StyleSheet.create({
   base: {
     padding: spacing[16],
     overflow: 'hidden',
+    position: 'relative',
   },
   defaultCard: {
     backgroundColor: colors.card,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   darkCard: {
-    backgroundColor: colors.dark,
+    backgroundColor: '#191117',
     borderWidth: 1,
-    borderColor: colors.darkTrack,
+    borderColor: 'rgba(255, 24, 1, 0.28)',
   },
   tintedCard: {
-    backgroundColor: colors.accentSoft,
+    backgroundColor: 'rgba(255, 24, 1, 0.09)',
     borderWidth: 1,
-    borderColor: colors.accentBorder,
+    borderColor: 'rgba(255, 24, 1, 0.28)',
+  },
+  bottomEdgeFade: {
+    position: 'absolute',
+    bottom: 0,
+    left: 0,
+    right: 0,
   },
 });

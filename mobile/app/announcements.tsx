@@ -40,12 +40,15 @@ export default function AnnouncementsScreen() {
           accessibilityLabel="Go back"
         >
           <View style={styles.rotatedChevron}>
-            <ChevronRightIcon size={20} color={colors.ink} />
+            <ChevronRightIcon size={20} color={colors.white} />
           </View>
         </TouchableOpacity>
         <View style={styles.headerTitles}>
-          <Text style={typography.eyebrow}>UPDATES & ALERTS</Text>
-          <Text style={typography.screenTitle}>Announcements</Text>
+          <Text style={typography.eyebrow}>RACE CONTROL RADIO</Text>
+          <View style={styles.titleRow}>
+            <Text style={typography.screenTitle}>Updates</Text>
+            <Text style={typography.screenSubtitleLight}>Feed</Text>
+          </View>
         </View>
       </View>
 
@@ -135,6 +138,12 @@ const styles = StyleSheet.create({
   headerTitles: {
     flex: 1,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing[8],
+    marginTop: 2,
+  },
   list: {
     gap: spacing[12],
     paddingBottom: spacing[24],
@@ -155,11 +164,11 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   title: {
-    color: colors.ink,
+    color: colors.white,
     marginBottom: spacing[4],
   },
   body: {
-    color: colors.ink,
+    color: colors.darkText,
     lineHeight: 22,
   },
 });

@@ -1,21 +1,25 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { useRouter } from 'expo-router';
-import { colors, radius, spacing, typography, layout } from '@/theme';
+import { colors, radius, spacing, typography, layout, fontFamilies } from '@/theme';
 import {
   Screen,
   Card,
   Badge,
+  Button,
+  CurvedTabs,
   ProgressBar,
   Row,
   SkeletonCard,
   ErrorState,
   BellIcon,
   PinIcon,
+  LockIcon,
   ChevronRightIcon,
   UserIcon,
   ProfileSheet,
   NotificationPromptModal,
+  CrimsonDivider,
 } from '@/components';
 import { useSession } from '@/features/auth';
 import { useEvents, useNow } from '@/features/schedule';
@@ -68,7 +72,8 @@ export default function HomeScreen() {
   const { data: teaser, isLoading: teaserLoading } = useProblemTeaser();
   const { hasUnread } = useUnreadAnnouncements(announcements);
 
-  // Modals state
+  // Modals & Home Sub-tab state
+  const [homeTab, setHomeTab] = useState<'overview' | 'garage' | 'radio'>('overview');
   const [profileModalVisible, setProfileModalVisible] = useState(false);
   const [notifModalVisible, setNotifModalVisible] = useState(false);
   const [profileData, setProfileData] = useState<ProfileDetails | null>(null);
@@ -174,11 +179,14 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {/* Header */}
+      {/* Header ("Prayatna 4.0" Motorsport Split Title) */}
       <View style={styles.topHeader}>
         <View style={styles.headerInfo}>
-          <Text style={typography.eyebrow}>PRAYATNA 4.0</Text>
-          <Text style={typography.screenTitle}>Hi, {firstName}</Text>
+          <View style={styles.brandTitleRow}>
+            <Text style={styles.brandTitle}>Prayatna</Text>
+            <Text style={styles.brandYear}>4.0</Text>
+          </View>
+          <Text style={styles.driverGreeting}>Driver // {firstName}</Text>
         </View>
 
         <View style={styles.headerActions}>
@@ -189,7 +197,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open announcements"
           >
-            <BellIcon size={22} color={colors.ink} />
+            <BellIcon size={20} color={colors.white} />
             {hasUnread && <View style={styles.unreadDot} />}
           </TouchableOpacity>
 
@@ -200,59 +208,142 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Open user profile and settings"
           >
-            <UserIcon size={20} color={colors.accent} />
+            <UserIcon size={19} color={colors.white} />
           </TouchableOpacity>
         </View>
       </View>
 
-      {/* TEAM & LAB SEATING CARD */}
-      <View style={styles.section}>
-        <View style={styles.sectionHeaderRow}>
-          <Text style={typography.sectionLabel}>MY TEAM & LAB SEATING</Text>
-          <TouchableOpacity onPress={() => setProfileModalVisible(true)}>
-            <Text style={[typography.captionMedium, { color: colors.accent }]}>
-              Profile
-            </Text>
-          </TouchableOpacity>
-        </View>
+      <CurvedTabs
+        tabs={[
+          { key: 'overview', label: 'Overview' },
+          { key: 'garage', label: 'Garage' },
+          { key: 'radio', label: 'Radio' },
+        ]}
+        activeKey={homeTab}
+        onSelect={(key) => setHomeTab(key as 'overview' | 'garage' | 'radio')}
+        style={styles.homeSubTabs}
+        testID="home-curved-tabs"
+      />
 
-        <Card onPress={() => setProfileModalVisible(true)}>
-          <View style={styles.teamCardHeader}>
-            <View style={styles.teamTitleBlock}>
-              <Text style={[typography.cardTitle, styles.teamNameText]}>
-                {profileData?.teamName || 'Team Assignment Pending'}
+      {/* TEAM & LAB SEATING CARD (Visible on Overview & Garage) */}
+      {(homeTab === 'overview' || homeTab === 'garage') && (
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={typography.sectionLabel}>PIT GARAGE & SEATING</Text>
+            <TouchableOpacity onPress={() => setProfileModalVisible(true)}>
+              <Text style={[typography.captionMedium, { color: colors.accent }]}>
+                Profile ›
               </Text>
-              {profileData?.teamTrack && (
-                <Badge label={profileData.teamTrack} variant="accent" />
-              )}
-            </View>
-            <ChevronRightIcon size={18} color={colors.muted} />
+            </TouchableOpacity>
           </View>
 
-          {profileData?.seating ? (
-            <View style={styles.homeSeatingGrid}>
-              <View style={styles.homeSeatingBox}>
-                <Text style={styles.homeSeatingLabel}>LAB NO.</Text>
-                <Text style={styles.homeSeatingValue}>{profileData.seating.labNo}</Text>
+          <Card onPress={() => setProfileModalVisible(true)}>
+            <View style={styles.teamCardHeader}>
+              <View style={styles.teamTitleBlock}>
+                <Text style={styles.teamNameText} numberOfLines={1}>
+                  {profileData?.teamName || 'Assignment Pending'}
+                </Text>
+                {profileData?.teamTrack && (
+                  <Badge label={profileData.teamTrack} variant="accent" />
+                )}
               </View>
-              <View style={styles.homeSeatingDivider} />
-              <View style={styles.homeSeatingBox}>
-                <Text style={styles.homeSeatingLabel}>FLOOR</Text>
-                <Text style={styles.homeSeatingValue}>{profileData.seating.floor}</Text>
+              <ChevronRightIcon size={18} color={colors.muted} />
+            </View>
+
+            {profileData?.seating ? (
+              <View style={styles.homeSeatingGrid}>
+                <View style={styles.homeSeatingBox}>
+                  <Text style={styles.homeSeatingLabel}>LAB NO.</Text>
+                  <Text style={styles.homeSeatingValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {profileData.seating.labNo}
+                  </Text>
+                </View>
+                <View style={styles.homeSeatingDivider} />
+                <View style={styles.homeSeatingBox}>
+                  <Text style={styles.homeSeatingLabel}>FLOOR</Text>
+                  <Text style={styles.homeSeatingValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {profileData.seating.floor}
+                  </Text>
+                </View>
+                <View style={styles.homeSeatingDivider} />
+                <View style={styles.homeSeatingBox}>
+                  <Text style={styles.homeSeatingLabel}>BLOCK</Text>
+                  <Text style={styles.homeSeatingValue} numberOfLines={1} adjustsFontSizeToFit>
+                    {profileData.seating.block}
+                  </Text>
+                </View>
               </View>
-              <View style={styles.homeSeatingDivider} />
-              <View style={styles.homeSeatingBox}>
-                <Text style={styles.homeSeatingLabel}>BLOCK</Text>
-                <Text style={styles.homeSeatingValue}>{profileData.seating.block}</Text>
+            ) : (
+              <Text style={[typography.caption, { color: colors.muted, marginTop: spacing[8] }]}>
+                Lab seating will be assigned by event coordinators shortly.
+              </Text>
+            )}
+
+            {homeTab === 'garage' && (
+              <View style={styles.garageExtras}>
+                <CrimsonDivider style={styles.garageRule} />
+                <View style={styles.garageMetaRow}>
+                  <Text style={typography.caption}>Campus Shuttle</Text>
+                  <Text style={typography.bodyMedium}>{profileData?.busName || 'Self Commute'}</Text>
+                </View>
+                <View style={styles.garageMetaRow}>
+                  <Text style={typography.caption}>Driver Account</Text>
+                  <Text style={typography.captionMedium}>{profileData?.email || ''}</Text>
+                </View>
+                <Button
+                  title="Manage Account & Password"
+                  variant="secondary"
+                  onPress={() => setProfileModalVisible(true)}
+                  icon={<LockIcon size={16} color={colors.accent} />}
+                  style={styles.garageActionBtn}
+                />
               </View>
+            )}
+          </Card>
+        </View>
+      )}
+
+      {/* RADIO SUB-TAB: RECENT FEED PREVIEW */}
+      {homeTab === 'radio' && !annLoading && (
+        <View style={styles.section}>
+          <View style={styles.sectionHeaderRow}>
+            <Text style={typography.sectionLabel}>RACE CONTROL STREAM</Text>
+            <TouchableOpacity onPress={() => router.push('/announcements')}>
+              <Text style={[typography.captionMedium, { color: colors.accent }]}>
+                Full Feed ›
+              </Text>
+            </TouchableOpacity>
+          </View>
+          {announcements && announcements.length > 0 ? (
+            <View style={styles.radioList}>
+              {announcements.slice(0, 4).map((ann) => (
+                <Card
+                  key={ann.id}
+                  variant={ann.pinned ? 'tinted' : 'default'}
+                  onPress={() => router.push('/announcements')}
+                >
+                  <View style={styles.annHeaderRow}>
+                    <Text style={typography.caption}>{formatTimeAgo(ann.created_at)}</Text>
+                    {ann.pinned && <Badge label="PINNED" variant="accent" />}
+                  </View>
+                  <Text style={[typography.cardTitle, styles.annTitle]} numberOfLines={1}>
+                    {ann.title}
+                  </Text>
+                  <Text style={[typography.body, styles.annSnippet]} numberOfLines={2}>
+                    {ann.body}
+                  </Text>
+                </Card>
+              ))}
             </View>
           ) : (
-            <Text style={[typography.caption, { color: colors.muted, marginTop: spacing[8] }]}>
-              Lab seating will be assigned by event coordinators shortly.
-            </Text>
+            <Card>
+              <Text style={[typography.body, { color: colors.muted }]}>
+                No race control radio messages yet.
+              </Text>
+            </Card>
           )}
-        </Card>
-      </View>
+        </View>
+      )}
 
       {/* Events Error State */}
       {eventsError && (
@@ -273,14 +364,14 @@ export default function HomeScreen() {
         </View>
       )}
 
-      {!eventsLoading && !eventsError && (
+      {!eventsLoading && !eventsError && homeTab === 'overview' && (
         <>
           {/* HERO DARK CARD: HAPPENING NOW / STARTS IN / CLOSING */}
           {timeline.current ? (
             <Card variant="dark" hero style={styles.heroCard}>
               <View style={styles.heroHeader}>
                 <View style={styles.liveIndicatorRow}>
-                  <View style={styles.greenPulseDot} />
+                  <View style={styles.livePulseDot} />
                   <Badge label="HAPPENING NOW" variant="success" />
                 </View>
                 {timeline.current.location && (
@@ -340,14 +431,14 @@ export default function HomeScreen() {
 
               <View style={styles.heroStartsInBanner}>
                 <Text style={styles.heroStartsInText}>
-                  Starting in {formatHumanDuration(timeline.startsInMinutes || 0)}
+                  Lights out in {formatHumanDuration(timeline.startsInMinutes || 0)}
                 </Text>
               </View>
             </Card>
           ) : (
             <Card variant="dark" hero style={styles.heroCard}>
               <View style={styles.heroHeader}>
-                <Badge label="EVENT WRAP" variant="neutral" />
+                <Badge label="CHECKERED FLAG" variant="neutral" />
               </View>
               <Text style={[typography.screenTitle, styles.heroTitle]}>
                 See you at the closing ceremony
@@ -361,7 +452,7 @@ export default function HomeScreen() {
           {/* UP NEXT CARD */}
           {timeline.next.length > 0 && (
             <View style={styles.section}>
-              <Text style={typography.sectionLabel}>UP NEXT</Text>
+              <Text style={[typography.sectionLabel, styles.sectionTitleSpacing]}>UP NEXT</Text>
               <Card style={styles.upNextCard}>
                 {timeline.next.slice(0, 2).map((ev, index) => (
                   <Row
@@ -380,9 +471,9 @@ export default function HomeScreen() {
       )}
 
       {/* PROBLEM STATEMENTS TEASER CARD (TINTED) */}
-      {!teaserLoading && (
+      {!teaserLoading && homeTab === 'overview' && (
         <View style={styles.section}>
-          <Text style={typography.sectionLabel}>PROBLEM STATEMENTS</Text>
+          <Text style={[typography.sectionLabel, styles.sectionTitleSpacing]}>PROBLEM STATEMENTS</Text>
           <Card
             variant="tinted"
             onPress={() => {
@@ -404,7 +495,7 @@ export default function HomeScreen() {
                       </Text>
                     </View>
                     <Text style={styles.teaserCountdown}>
-                      in {teaserCountdown || '00:00:00'}
+                      {teaserCountdown || '00:00:00'}
                     </Text>
                   </>
                 ) : (
@@ -412,7 +503,7 @@ export default function HomeScreen() {
                     <View style={styles.teaserBadgeRow}>
                       <Badge label="NOW LIVE" variant="success" />
                     </View>
-                    <Text style={[typography.cardTitle, styles.teaserLiveTitle]}>
+                    <Text style={styles.teaserLiveTitle}>
                       Statements are live
                     </Text>
                     <Text style={typography.caption}>
@@ -421,20 +512,23 @@ export default function HomeScreen() {
                   </>
                 )}
               </View>
-              <ChevronRightIcon size={20} color={colors.accent} />
+              <View style={styles.viewPill}>
+                <Text style={styles.viewPillText}>{teaser?.isLocked ? 'Locked' : 'Explore'}</Text>
+                <ChevronRightIcon size={14} color={colors.white} />
+              </View>
             </View>
           </Card>
         </View>
       )}
 
       {/* LATEST ANNOUNCEMENT CARD */}
-      {!annLoading && latestAnnouncement && (
+      {!annLoading && latestAnnouncement && homeTab === 'overview' && (
         <View style={styles.section}>
           <View style={styles.sectionHeaderRow}>
-            <Text style={typography.sectionLabel}>LATEST ANNOUNCEMENT</Text>
+            <Text style={typography.sectionLabel}>RACE CONTROL</Text>
             <TouchableOpacity onPress={() => router.push('/announcements')}>
               <Text style={[typography.captionMedium, { color: colors.accent }]}>
-                View all
+                View all ›
               </Text>
             </TouchableOpacity>
           </View>
@@ -510,10 +604,58 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing[20],
+    marginBottom: spacing[14],
   },
   headerInfo: {
     flex: 1,
+  },
+  brandTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing[8],
+  },
+  brandTitle: {
+    fontFamily: fontFamilies.racing,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.white,
+    letterSpacing: -0.3,
+  },
+  brandYear: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.darkText,
+  },
+  driverGreeting: {
+    ...typography.captionMedium,
+    color: colors.muted,
+    marginTop: 2,
+    letterSpacing: 0.4,
+  },
+  headerRule: {
+    marginBottom: spacing[18],
+  },
+  homeSubTabs: {
+    marginBottom: spacing[18],
+  },
+  garageExtras: {
+    marginTop: spacing[12],
+    gap: spacing[10],
+  },
+  garageRule: {
+    marginBottom: 2,
+  },
+  garageMetaRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  garageActionBtn: {
+    marginTop: spacing[4],
+  },
+  radioList: {
+    gap: spacing[12],
   },
   headerActions: {
     flexDirection: 'row',
@@ -523,10 +665,10 @@ const styles = StyleSheet.create({
   headerButton: {
     width: layout.minTouchTarget,
     height: layout.minTouchTarget,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
+    borderRadius: radius.small,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255, 255, 255, 0.1)',
     alignItems: 'center',
     justifyContent: 'center',
     position: 'relative',
@@ -535,16 +677,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentSoft,
     borderColor: colors.accentBorder,
   },
-  bellButton: {
-    width: layout.minTouchTarget,
-    height: layout.minTouchTarget,
-    borderRadius: radius.pill,
-    backgroundColor: colors.card,
-    borderWidth: 1,
-    borderColor: colors.line,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
+  unreadDot: {
+    position: 'absolute',
+    top: 10,
+    right: 11,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: colors.accent,
   },
   teamCardHeader: {
     flexDirection: 'row',
@@ -559,51 +699,44 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   teamNameText: {
-    color: colors.ink,
+    fontFamily: fontFamilies.racing,
+    fontSize: 15,
+    color: colors.white,
   },
   homeSeatingGrid: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: colors.bg,
+    backgroundColor: 'rgba(0, 0, 0, 0.28)',
     borderRadius: radius.small,
     paddingVertical: spacing[12],
-    paddingHorizontal: spacing[12],
+    paddingHorizontal: spacing[8],
     marginTop: spacing[12],
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255, 255, 255, 0.06)',
   },
   homeSeatingBox: {
     flex: 1,
     alignItems: 'center',
+    paddingHorizontal: 4,
   },
   homeSeatingLabel: {
     fontSize: 9,
-    fontFamily: typography.caption.fontFamily,
+    fontFamily: fontFamilies.semiBold,
     color: colors.muted,
     textTransform: 'uppercase',
-    letterSpacing: 0.5,
-    marginBottom: 2,
+    letterSpacing: 0.7,
+    marginBottom: 4,
   },
   homeSeatingValue: {
-    fontSize: 14,
-    fontFamily: typography.cardTitle.fontFamily,
-    color: colors.ink,
-    fontWeight: '700',
+    fontSize: 12,
+    fontFamily: fontFamilies.racing,
+    color: colors.white,
   },
   homeSeatingDivider: {
     width: 1,
     height: 26,
-    backgroundColor: colors.line,
-  },
-  unreadDot: {
-    position: 'absolute',
-    top: 10,
-    right: 11,
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.accent,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
   },
   loadingContainer: {
     gap: spacing[12],
@@ -616,14 +749,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: spacing[8],
+    marginBottom: spacing[10],
   },
   liveIndicatorRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
   },
-  greenPulseDot: {
+  livePulseDot: {
     width: 8,
     height: 8,
     borderRadius: 4,
@@ -640,7 +773,9 @@ const styles = StyleSheet.create({
     maxWidth: 160,
   },
   heroTitle: {
-    color: colors.card,
+    color: colors.white,
+    fontSize: 18,
+    lineHeight: 24,
     marginVertical: spacing[4],
   },
   heroTimeRange: {
@@ -661,18 +796,21 @@ const styles = StyleSheet.create({
     color: colors.darkText,
   },
   heroFooterPercentage: {
-    ...typography.captionMedium,
-    color: colors.darkFill,
+    fontFamily: fontFamilies.racing,
+    fontSize: 12,
+    color: colors.white,
   },
   heroStartsInBanner: {
-    backgroundColor: colors.darkTrack,
+    backgroundColor: 'rgba(255, 255, 255, 0.06)',
     borderRadius: radius.small,
     padding: spacing[10],
     marginTop: spacing[8],
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   heroStartsInText: {
     ...typography.captionMedium,
-    color: colors.darkText,
+    color: colors.white,
   },
   heroSubtitle: {
     ...typography.body,
@@ -688,6 +826,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing[8],
   },
+  sectionTitleSpacing: {
+    marginBottom: spacing[8],
+  },
   upNextCard: {
     paddingVertical: spacing[4],
     paddingHorizontal: spacing[16],
@@ -696,6 +837,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    gap: spacing[12],
   },
   teaserContent: {
     flex: 1,
@@ -708,17 +850,35 @@ const styles = StyleSheet.create({
   },
   teaserUnlockAt: {
     ...typography.caption,
-    color: colors.ink,
+    color: colors.darkText,
   },
   teaserCountdown: {
-    ...typography.cardTitle,
-    color: colors.accent,
+    fontFamily: fontFamilies.racing,
+    color: colors.white,
     fontSize: 20,
-    letterSpacing: -0.2,
+    marginTop: 2,
   },
   teaserLiveTitle: {
-    color: colors.accent,
+    fontFamily: fontFamilies.semiBold,
+    fontSize: 16,
+    color: colors.white,
     marginTop: spacing[4],
+  },
+  viewPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing[12],
+    paddingVertical: spacing[8],
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+  },
+  viewPillText: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 12,
+    color: colors.white,
   },
   annHeaderRow: {
     flexDirection: 'row',
@@ -727,11 +887,11 @@ const styles = StyleSheet.create({
     marginBottom: spacing[4],
   },
   annTitle: {
-    color: colors.ink,
+    color: colors.white,
     marginBottom: spacing[4],
   },
   annSnippet: {
-    color: colors.muted,
+    color: colors.darkText,
   },
   mb20: {
     marginBottom: spacing[20],

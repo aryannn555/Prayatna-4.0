@@ -94,15 +94,17 @@ export function EventDetailSheet({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(11, 16, 32, 0.5)',
+    backgroundColor: 'rgba(6, 7, 11, 0.78)',
     justifyContent: 'flex-end',
   },
   sheet: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.cardElevated,
     borderTopLeftRadius: radius.hero,
     borderTopRightRadius: radius.hero,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: 'rgba(255, 24, 1, 0.25)',
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing[12],
     paddingBottom: spacing[24],

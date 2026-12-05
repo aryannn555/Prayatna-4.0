@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
   bannerContainer: {
     backgroundColor: colors.warningSoft,
     borderWidth: 1,
-    borderColor: '#FBE29F',
+    borderColor: 'rgba(251, 191, 36, 0.35)',
     borderRadius: radius.card,
     padding: spacing[12],
     marginBottom: spacing[16],

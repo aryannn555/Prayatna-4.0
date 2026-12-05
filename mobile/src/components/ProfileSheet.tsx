@@ -13,7 +13,8 @@ import {
   Platform,
 } from 'react-native';
 import * as Haptics from 'expo-haptics';
-import { colors, radius, spacing, typography, layout } from '@/theme';
+import { colors, radius, spacing, typography, layout, fontFamilies } from '@/theme';
+import { CrimsonDivider } from './CrimsonDivider';
 import {
   UserIcon,
   LogOutIcon,
@@ -87,14 +88,17 @@ export function ProfileSheet({
   useEffect(() => {
     if (visible) {
       void isPushNotificationsEnabled().then(setPushEnabled);
-      // Reset password change form on reopen
-      setShowPasswordChange(false);
-      setNewPassword('');
-      setConfirmPassword('');
-      setPasswordError(null);
-      setPasswordSuccess(null);
     }
   }, [visible]);
+
+  const handleClose = () => {
+    setShowPasswordChange(false);
+    setNewPassword('');
+    setConfirmPassword('');
+    setPasswordError(null);
+    setPasswordSuccess(null);
+    onClose();
+  };
 
   const handleTogglePush = async (value: boolean) => {
     if (!userId || togglingPush) return;
@@ -108,7 +112,7 @@ export function ProfileSheet({
     setSigningOut(true);
     await onSignOut();
     setSigningOut(false);
-    onClose();
+    handleClose();
   };
 
   const rules = checkPasswordRules(newPassword);
@@ -156,12 +160,12 @@ export function ProfileSheet({
       visible={visible}
       transparent
       animationType="slide"
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <TouchableOpacity
         style={styles.backdrop}
         activeOpacity={1}
-        onPress={onClose}
+        onPress={handleClose}
       >
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
@@ -174,6 +178,7 @@ export function ProfileSheet({
           >
             {/* Pull Handle */}
             <View style={styles.handle} />
+            <CrimsonDivider intensity="strong" style={{ marginBottom: spacing[12] }} />
 
             <ScrollView
               showsVerticalScrollIndicator={false}
@@ -222,22 +227,28 @@ export function ProfileSheet({
 
                     {/* Structured Lab Seating Grid */}
                     {seating ? (
-                      <View style={styles.seatingRow}>
-                        <View style={styles.seatingCell}>
-                          <Text style={styles.seatingCellLabel}>LAB NUMBER</Text>
-                          <Text style={styles.seatingCellValue}>{seating.labNo}</Text>
-                        </View>
-                        <View style={styles.verticalDivider} />
-                        <View style={styles.seatingCell}>
-                          <Text style={styles.seatingCellLabel}>FLOOR</Text>
-                          <Text style={styles.seatingCellValue}>{seating.floor}</Text>
-                        </View>
-                        <View style={styles.verticalDivider} />
-                        <View style={styles.seatingCell}>
-                          <Text style={styles.seatingCellLabel}>BLOCK</Text>
-                          <Text style={styles.seatingCellValue}>{seating.block}</Text>
-                        </View>
+                    <View style={styles.seatingRow}>
+                      <View style={styles.seatingCell}>
+                        <Text style={styles.seatingCellLabel}>LAB NO.</Text>
+                        <Text style={styles.seatingCellValue} numberOfLines={1} adjustsFontSizeToFit>
+                          {seating.labNo}
+                        </Text>
                       </View>
+                      <View style={styles.verticalDivider} />
+                      <View style={styles.seatingCell}>
+                        <Text style={styles.seatingCellLabel}>FLOOR</Text>
+                        <Text style={styles.seatingCellValue} numberOfLines={1} adjustsFontSizeToFit>
+                          {seating.floor}
+                        </Text>
+                      </View>
+                      <View style={styles.verticalDivider} />
+                      <View style={styles.seatingCell}>
+                        <Text style={styles.seatingCellLabel}>BLOCK</Text>
+                        <Text style={styles.seatingCellValue} numberOfLines={1} adjustsFontSizeToFit>
+                          {seating.block}
+                        </Text>
+                      </View>
+                    </View>
                     ) : (
                       <View style={styles.detailRow}>
                         <Text style={typography.caption}>Seating Allocation</Text>
@@ -277,7 +288,7 @@ export function ProfileSheet({
                     onValueChange={handleTogglePush}
                     disabled={togglingPush || !userId}
                     trackColor={{ false: colors.line, true: colors.accent }}
-                    thumbColor={colors.card}
+                    thumbColor={colors.white}
                     accessibilityLabel="Toggle push notifications"
                   />
                 </View>
@@ -423,7 +434,7 @@ export function ProfileSheet({
                 onPress={handleSignOut}
                 loading={signingOut}
                 variant="danger"
-                icon={<LogOutIcon size={18} color={colors.card} />}
+                icon={<LogOutIcon size={18} color={colors.white} />}
                 style={styles.signOutButton}
               />
             </ScrollView>
@@ -437,18 +448,20 @@ export function ProfileSheet({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(11, 16, 32, 0.55)',
+    backgroundColor: 'rgba(6, 7, 11, 0.78)',
     justifyContent: 'flex-end',
   },
   sheetWrapper: {
     maxHeight: '90%',
   },
   sheetContainer: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.cardElevated,
     borderTopLeftRadius: radius.hero,
     borderTopRightRadius: radius.hero,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: 'rgba(255, 24, 1, 0.25)',
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing[12],
     paddingBottom: spacing[24],
@@ -542,10 +555,9 @@ const styles = StyleSheet.create({
     marginBottom: 2,
   },
   seatingCellValue: {
-    fontSize: 13,
-    fontFamily: typography.cardTitle.fontFamily,
-    color: colors.ink,
-    fontWeight: '700',
+    fontSize: 12,
+    fontFamily: fontFamilies.racing,
+    color: colors.white,
   },
   verticalDivider: {
     width: 1,
@@ -637,8 +649,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    backgroundColor: '#E6F9EE',
-    borderColor: '#BEE7D1',
+    backgroundColor: colors.successSoft,
+    borderColor: colors.success,
     borderWidth: 1,
     padding: spacing[8],
     borderRadius: radius.small,
@@ -651,8 +663,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    backgroundColor: '#FDECEC',
-    borderColor: '#F9C3C5',
+    backgroundColor: colors.dangerSoft,
+    borderColor: colors.danger,
     borderWidth: 1,
     padding: spacing[8],
     borderRadius: radius.small,

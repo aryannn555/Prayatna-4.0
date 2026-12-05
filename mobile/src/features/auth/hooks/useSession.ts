@@ -91,10 +91,11 @@ export function useSession(): UseSessionReturn {
   );
 
   const refreshProfile = useCallback(async () => {
-    if (session?.user?.id) {
-      await fetchProfile(session.user.id);
+    const uid = session?.user?.id;
+    if (uid) {
+      await fetchProfile(uid);
     }
-  }, [session?.user?.id, fetchProfile]);
+  }, [session, fetchProfile]);
 
   const signOut = useCallback(async () => {
     await supabase.auth.signOut();

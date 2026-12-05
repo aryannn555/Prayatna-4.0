@@ -29,7 +29,7 @@ export async function initNotificationChannels(): Promise<void> {
         name: 'Announcements',
         importance: AndroidImportance.HIGH,
         vibrationPattern: [0, 250, 250, 250],
-        lightColor: '#4338CA',
+        lightColor: '#FF1801',
         enableVibrate: true,
         showBadge: true,
       });

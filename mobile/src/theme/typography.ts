@@ -5,28 +5,50 @@ export const fontFamilies = {
   medium: 'Inter_500Medium',
   semiBold: 'Inter_600SemiBold',
   bold: 'Inter_700Bold',
+  racing: 'Michroma_400Regular',
 } as const;
 
 export const typography = {
   eyebrow: {
     fontFamily: fontFamilies.semiBold,
-    fontSize: 12,
+    fontSize: 11,
     lineHeight: 16,
-    letterSpacing: 0.96, // 0.08em
+    letterSpacing: 1.4,
     textTransform: 'uppercase' as const,
     color: colors.accent,
   },
   screenTitle: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.48, // -0.02em
+    fontFamily: fontFamilies.racing,
+    fontSize: 21,
+    lineHeight: 28,
+    letterSpacing: -0.3,
     color: colors.ink,
+  },
+  screenSubtitleLight: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 20,
+    lineHeight: 28,
+    color: colors.darkText,
+  },
+  racingStat: {
+    fontFamily: fontFamilies.racing,
+    fontSize: 22,
+    lineHeight: 28,
+    letterSpacing: -0.2,
+    color: colors.white,
+  },
+  racingStatSm: {
+    fontFamily: fontFamilies.racing,
+    fontSize: 14,
+    lineHeight: 20,
+    color: colors.white,
   },
   sectionLabel: {
     fontFamily: fontFamilies.semiBold,
-    fontSize: 13,
+    fontSize: 12,
     lineHeight: 18,
+    letterSpacing: 1.1,
+    textTransform: 'uppercase' as const,
     color: colors.muted,
   },
   cardTitle: {
@@ -60,44 +82,44 @@ export const typography = {
     color: colors.muted,
   },
   bigNumber: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 32,
-    lineHeight: 38,
-    letterSpacing: -0.5,
+    fontFamily: fontFamilies.racing,
+    fontSize: 26,
+    lineHeight: 34,
+    letterSpacing: -0.3,
     color: colors.ink,
   },
   bigNumberLarge: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 36,
-    lineHeight: 42,
-    letterSpacing: -0.5,
+    fontFamily: fontFamilies.racing,
+    fontSize: 30,
+    lineHeight: 38,
+    letterSpacing: -0.3,
     color: colors.ink,
   },
 
   // Headings & aliases
   h1: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 30,
-    lineHeight: 36,
+    fontFamily: fontFamilies.racing,
+    fontSize: 24,
+    lineHeight: 32,
     color: colors.ink,
   },
   h2: {
-    fontFamily: fontFamilies.bold,
-    fontSize: 24,
-    lineHeight: 30,
-    letterSpacing: -0.48,
+    fontFamily: fontFamilies.racing,
+    fontSize: 20,
+    lineHeight: 28,
     color: colors.ink,
   },
   h3: {
     fontFamily: fontFamilies.semiBold,
-    fontSize: 20,
-    lineHeight: 26,
+    fontSize: 18,
+    lineHeight: 24,
     color: colors.ink,
   },
   button: {
     fontFamily: fontFamilies.semiBold,
     fontSize: 15,
     lineHeight: 20,
+    color: colors.white,
   },
 } as const;
 

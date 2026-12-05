@@ -9,12 +9,13 @@ import {
 import { useRouter } from 'expo-router';
 import Animated, { FadeIn, LinearTransition } from 'react-native-reanimated';
 import * as Haptics from 'expo-haptics';
-import { colors, radius, spacing, typography, layout } from '@/theme';
+import { colors, radius, spacing, typography, layout, fontFamilies } from '@/theme';
 import {
   Screen,
   Card,
   Badge,
   Chip,
+  CurvedTabs,
   SkeletonCard,
   EmptyState,
   ErrorState,
@@ -160,8 +161,11 @@ export default function ProblemsScreen() {
     return (
       <Screen scrollable refreshing={statementsRefetching} onRefresh={handleRefresh}>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>PRAYATNA 4.0</Text>
-          <Text style={styles.screenTitle}>Problem Statements</Text>
+          <Text style={styles.eyebrow}>TECHNICAL REGULATIONS</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.screenTitle}>Problems</Text>
+            <Text style={typography.screenSubtitleLight}>SPEC</Text>
+          </View>
         </View>
         <ErrorState
           title="Could not load problem statements"
@@ -178,8 +182,11 @@ export default function ProblemsScreen() {
     return (
       <Screen scrollable>
         <View style={styles.header}>
-          <Text style={styles.eyebrow}>PRAYATNA 4.0</Text>
-          <Text style={styles.screenTitle}>Problem Statements</Text>
+          <Text style={styles.eyebrow}>TECHNICAL REGULATIONS</Text>
+          <View style={styles.titleRow}>
+            <Text style={styles.screenTitle}>Problems</Text>
+            <Text style={typography.screenSubtitleLight}>SPEC</Text>
+          </View>
         </View>
         <SkeletonCard />
         <SkeletonCard />
@@ -199,8 +206,11 @@ export default function ProblemsScreen() {
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <View>
-            <Text style={styles.eyebrow}>PRAYATNA 4.0</Text>
-            <Text style={styles.screenTitle}>Problem Statements</Text>
+            <Text style={styles.eyebrow}>TECHNICAL REGULATIONS</Text>
+            <View style={styles.titleRow}>
+              <Text style={styles.screenTitle}>Problems</Text>
+              <Text style={typography.screenSubtitleLight}>SPEC</Text>
+            </View>
           </View>
           {isOffline ? (
             <Badge label="Saved offline" variant="neutral" testID="offline-badge" />
@@ -296,7 +306,16 @@ export default function ProblemsScreen() {
                 />
               </View>
 
-              {tracks.length > 0 ? (
+              {tracks.length > 0 && tracks.length <= 2 ? (
+                <CurvedTabs
+                  tabs={[
+                    { key: 'all', label: 'All Tracks' },
+                    ...tracks.map((track) => ({ key: track, label: track })),
+                  ]}
+                  activeKey={selectedTrack}
+                  onSelect={(key) => setSelectedTrack(key)}
+                />
+              ) : tracks.length > 2 ? (
                 <ScrollView
                   horizontal
                   showsHorizontalScrollIndicator={false}
@@ -388,14 +407,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing[8],
+    marginTop: 2,
+  },
   eyebrow: {
     ...typography.eyebrow,
     color: colors.accent,
     marginBottom: spacing[4],
   },
   screenTitle: {
-    ...typography.h1,
-    color: colors.ink,
+    ...typography.screenTitle,
+    color: colors.white,
   },
   lockedContainer: {
     gap: spacing[24],
@@ -409,14 +434,16 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: colors.darkChip,
+    backgroundColor: colors.accentSoft,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing[16],
   },
   unlockTitle: {
     ...typography.cardTitle,
-    color: colors.card,
+    color: colors.white,
     fontSize: 18,
     fontWeight: '700',
     textAlign: 'center',
@@ -438,24 +465,26 @@ const styles = StyleSheet.create({
   },
   countdownTile: {
     flex: 1,
-    backgroundColor: colors.darkChip,
+    backgroundColor: 'rgba(0, 0, 0, 0.35)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 24, 1, 0.25)',
     borderRadius: radius.small,
     paddingVertical: spacing[12],
     alignItems: 'center',
     justifyContent: 'center',
   },
   tileNumber: {
-    ...typography.bigNumber,
-    fontSize: 28,
-    color: colors.card,
-    fontWeight: '700',
+    fontFamily: fontFamilies.racing,
+    fontSize: 22,
+    lineHeight: 28,
+    color: colors.white,
   },
   tileLabel: {
     ...typography.caption,
     color: colors.darkText,
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '600',
-    letterSpacing: 0.5,
+    letterSpacing: 0.7,
     marginTop: spacing[4],
   },
   previewSection: {
@@ -482,14 +511,14 @@ const styles = StyleSheet.create({
   },
   zeroSyncTitle: {
     ...typography.cardTitle,
-    color: colors.accent,
+    color: colors.white,
     fontSize: 18,
     fontWeight: '700',
     marginBottom: spacing[8],
   },
   zeroSyncSubtitle: {
     ...typography.body,
-    color: colors.ink,
+    color: colors.darkText,
     textAlign: 'center',
   },
   unlockedContainer: {

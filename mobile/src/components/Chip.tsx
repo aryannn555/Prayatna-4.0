@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     gap: spacing[8],
   },
   activeContainer: {
-    backgroundColor: colors.ink,
+    backgroundColor: colors.accent,
   },
   inactiveContainer: {
     backgroundColor: colors.card,
@@ -80,9 +80,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
   },
   activeText: {
-    color: colors.card,
+    color: colors.white,
   },
   inactiveText: {
-    color: colors.ink,
+    color: colors.muted,
   },
 });

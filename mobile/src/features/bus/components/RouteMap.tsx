@@ -11,10 +11,9 @@ import Svg, {
   Circle,
   Line,
   G,
-  Rect,
 } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
-import { colors, radius, spacing, typography, layout } from '@/theme';
+import { colors, radius, spacing, typography, layout, fontFamilies } from '@/theme';
 import { Badge } from '@/components';
 import type { BusStop } from '../api/useBuses';
 import {
@@ -28,8 +27,12 @@ export interface RouteMapProps {
   testID?: string;
 }
 
+/**
+ * Vector Circuit-style Shuttle Route Map inspired by F1 track diagrams:
+ * glowing speed-red vector route over deep dark canvas with tactile stop nodes.
+ */
 export function RouteMap({ stops, testID }: RouteMapProps) {
-  const [dimensions, setDimensions] = useState({ width: 320, height: 180 });
+  const [dimensions, setDimensions] = useState({ width: 320, height: 196 });
   const [selectedStopIndex, setSelectedStopIndex] = useState<number | null>(null);
 
   const handleLayout = (e: LayoutChangeEvent) => {
@@ -64,40 +67,43 @@ export function RouteMap({ stops, testID }: RouteMapProps) {
 
   return (
     <View style={styles.cardContainer} onLayout={handleLayout} testID={testID}>
-      {/* Top Overlay: Works offline badge */}
+      {/* Top Overlay: Circuit Map header & offline status */}
       <View style={styles.topOverlay}>
         <View style={styles.routeHeader}>
-          <Text style={styles.mapLabel}>ROUTE MAP</Text>
+          <Text style={styles.mapLabel}>CIRCUIT TRACK</Text>
         </View>
         <Badge label="Works offline" variant="neutral" testID="offline-badge" />
       </View>
 
       {/* SVG Map Canvas */}
       <Svg width={dimensions.width} height={dimensions.height} style={styles.svg}>
-        {/* Background Canvas */}
-        <Rect
-          x={0}
-          y={0}
-          width={dimensions.width}
-          height={dimensions.height}
-          fill={colors.bg}
-        />
-
-        {/* Decorative Road lines */}
-        <G opacity={0.65}>
-          <Line x1={0} y1={dimensions.height * 0.3} x2={dimensions.width} y2={dimensions.height * 0.3} stroke={colors.line} strokeWidth={1} strokeDasharray="4 6" />
-          <Line x1={0} y1={dimensions.height * 0.7} x2={dimensions.width} y2={dimensions.height * 0.7} stroke={colors.line} strokeWidth={1} strokeDasharray="4 6" />
-          <Line x1={dimensions.width * 0.25} y1={0} x2={dimensions.width * 0.25} y2={dimensions.height} stroke={colors.line} strokeWidth={1} strokeDasharray="4 6" />
-          <Line x1={dimensions.width * 0.75} y1={0} x2={dimensions.width * 0.75} y2={dimensions.height} stroke={colors.line} strokeWidth={1} strokeDasharray="4 6" />
+        {/* Subtle Telemetry Grid Lines */}
+        <G opacity={0.18}>
+          <Line x1={0} y1={dimensions.height * 0.32} x2={dimensions.width} y2={dimensions.height * 0.32} stroke={colors.muted} strokeWidth={1} strokeDasharray="4 6" />
+          <Line x1={0} y1={dimensions.height * 0.7} x2={dimensions.width} y2={dimensions.height * 0.7} stroke={colors.muted} strokeWidth={1} strokeDasharray="4 6" />
+          <Line x1={dimensions.width * 0.25} y1={0} x2={dimensions.width * 0.25} y2={dimensions.height} stroke={colors.muted} strokeWidth={1} strokeDasharray="4 6" />
+          <Line x1={dimensions.width * 0.75} y1={0} x2={dimensions.width * 0.75} y2={dimensions.height} stroke={colors.muted} strokeWidth={1} strokeDasharray="4 6" />
         </G>
 
-        {/* Smooth Indigo Route Polyline */}
+        {/* Outer Soft Crimson Aura Track */}
+        {routePath ? (
+          <Path
+            d={routePath}
+            fill="none"
+            stroke="rgba(255, 24, 1, 0.26)"
+            strokeWidth={8}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ) : null}
+
+        {/* Primary Sharp F1 Racing Red Circuit Path */}
         {routePath ? (
           <Path
             d={routePath}
             fill="none"
             stroke={colors.accent}
-            strokeWidth={3.5}
+            strokeWidth={2.8}
             strokeLinecap="round"
             strokeLinejoin="round"
           />
@@ -112,21 +118,35 @@ export function RouteMap({ stops, testID }: RouteMapProps) {
           if (isLast) {
             return (
               <G key={`stop-${index}`}>
-                <Circle cx={point.x} cy={point.y} r={isSelected ? 9 : 7.5} fill={colors.accent} />
-                <Circle cx={point.x} cy={point.y} r={isSelected ? 3.5 : 2.5} fill={colors.card} />
+                <Circle
+                  cx={point.x}
+                  cy={point.y}
+                  r={isSelected ? 12 : 10}
+                  fill="rgba(255, 24, 1, 0.28)"
+                />
+                <Circle cx={point.x} cy={point.y} r={isSelected ? 7.5 : 6.5} fill={colors.accent} />
+                <Circle cx={point.x} cy={point.y} r={2.5} fill={colors.white} />
               </G>
             );
           }
 
           return (
             <G key={`stop-${index}`}>
+              {isSelected && (
+                <Circle
+                  cx={point.x}
+                  cy={point.y}
+                  r={11}
+                  fill="rgba(255, 24, 1, 0.28)"
+                />
+              )}
               <Circle
                 cx={point.x}
                 cy={point.y}
-                r={isFirst ? (isSelected ? 8.5 : 7) : (isSelected ? 6.5 : 5)}
-                fill={colors.card}
-                stroke={colors.accent}
-                strokeWidth={isFirst ? 2.5 : 2}
+                r={isFirst ? (isSelected ? 7.5 : 6) : (isSelected ? 6.5 : 4.5)}
+                fill={isFirst ? colors.accent : colors.bg}
+                stroke={isFirst ? colors.white : colors.accent}
+                strokeWidth={isFirst ? 2 : 2}
               />
             </G>
           );
@@ -177,13 +197,13 @@ export function RouteMap({ stops, testID }: RouteMapProps) {
 
 const styles = StyleSheet.create({
   cardContainer: {
-    backgroundColor: colors.card,
-    borderRadius: radius.card,
+    backgroundColor: 'rgba(22, 16, 22, 0.85)',
+    borderRadius: radius.hero,
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: 'rgba(255, 24, 1, 0.22)',
     overflow: 'hidden',
     position: 'relative',
-    height: 200,
+    height: 196,
     marginBottom: spacing[16],
   },
   topOverlay: {
@@ -197,15 +217,18 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   routeHeader: {
-    backgroundColor: 'rgba(255, 255, 255, 0.85)',
-    paddingHorizontal: spacing[8],
+    backgroundColor: 'rgba(14, 16, 22, 0.78)',
+    paddingHorizontal: spacing[10],
     paddingVertical: spacing[4],
-    borderRadius: radius.small,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
   },
   mapLabel: {
-    ...typography.eyebrow,
-    color: colors.muted,
+    fontFamily: fontFamilies.semiBold,
+    color: colors.darkText,
     fontSize: 10,
+    letterSpacing: 1,
   },
   svg: {
     width: '100%',
@@ -219,26 +242,28 @@ const styles = StyleSheet.create({
   },
   tooltipCallout: {
     position: 'absolute',
-    backgroundColor: colors.dark,
+    backgroundColor: colors.cardElevated,
+    borderWidth: 1,
+    borderColor: colors.accentBorder,
     paddingHorizontal: spacing[10],
     paddingVertical: spacing[4],
     borderRadius: radius.small,
     maxWidth: 160,
     zIndex: 20,
-    shadowColor: colors.dark,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
-    elevation: 4,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 6,
   },
   tooltipName: {
     ...typography.caption,
-    color: colors.card,
+    color: colors.white,
     fontWeight: '600',
   },
   tooltipTime: {
     ...typography.caption,
-    color: colors.darkText,
+    color: colors.accent,
     fontSize: 10,
     marginTop: 2,
   },

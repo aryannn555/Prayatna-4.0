@@ -106,7 +106,7 @@ export default function StyleguideScreen() {
             label="All Tracks"
             active={activeChip === 'all'}
             onPress={() => setActiveChip('all')}
-            icon={<DocumentIcon size={16} color={activeChip === 'all' ? colors.card : colors.ink} />}
+            icon={<DocumentIcon size={16} color={activeChip === 'all' ? colors.white : colors.ink} />}
           />
           <Chip
             label="Web3 & AI"
@@ -170,7 +170,7 @@ export default function StyleguideScreen() {
               Ends in 03:42:15
             </Text>
           </View>
-          <Text style={[typography.screenTitle, { color: colors.card, marginVertical: spacing[8] }]}>
+          <Text style={[typography.screenTitle, { color: colors.white, marginVertical: spacing[8] }]}>
             Prayatna Hackathon
           </Text>
           <Text style={[typography.body, { color: colors.darkText, marginBottom: spacing[16] }]}>

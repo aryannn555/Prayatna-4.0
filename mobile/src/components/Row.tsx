@@ -8,6 +8,7 @@ import {
   type StyleProp,
 } from 'react-native';
 import { colors, spacing, typography, layout } from '@/theme';
+import { CrimsonDivider } from './CrimsonDivider';
 
 export interface RowProps {
   title: string | React.ReactNode;
@@ -73,7 +74,7 @@ export function Row({
       ) : (
         content
       )}
-      {showDivider && <View style={styles.divider} />}
+      {showDivider && <CrimsonDivider />}
     </View>
   );
 }

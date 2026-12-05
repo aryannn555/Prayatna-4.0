@@ -19,6 +19,8 @@ import {
   CheckCircleIcon,
   CircleIcon,
   AlertCircleIcon,
+  CrimsonAtmosphere,
+  CrimsonDivider,
 } from '@/components';
 import { supabase } from '@/lib/supabase';
 import { checkPasswordRules } from '@/features/auth/utils/passwordRules';
@@ -71,16 +73,18 @@ export default function ResetPasswordScreen() {
       style={styles.keyboardContainer}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
+      <CrimsonAtmosphere height={280} />
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
           <Text style={typography.eyebrow}>RECOVERY VERIFIED</Text>
-          <Text style={typography.screenTitle}>Reset Your Password</Text>
+          <Text style={[typography.screenTitle, { marginTop: spacing[4] }]}>Reset Password</Text>
           <Text style={[typography.body, { color: colors.muted, marginTop: spacing[4] }]}>
             Choose a strong, memorable password for your account.
           </Text>
+          <CrimsonDivider intensity="strong" style={{ marginTop: spacing[14] }} />
         </View>
 
         {errorMessage && (
@@ -229,7 +233,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-    backgroundColor: colors.warningSoft,
+    backgroundColor: colors.dangerSoft,
     borderWidth: 1,
     borderColor: colors.danger,
     borderRadius: radius.small,

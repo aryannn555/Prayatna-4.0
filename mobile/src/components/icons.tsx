@@ -541,3 +541,82 @@ export function NavigationIcon({
     </Svg>
   );
 }
+
+export function FlagIcon({
+  size = 22,
+  color = colors.white,
+  strokeWidth = layout.iconStrokeWidth,
+  testID,
+}: IconProps) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      testID={testID}
+      accessibilityRole="image"
+    >
+      <Path d="M4 22V4" />
+      <Path d="M4 4c3-1.2 5 .8 8 0s5-1.2 8 0v10c-3-1.2-5 .8-8 0s-5-1.2-8 0" />
+      <Line x1="12" y1="4" x2="12" y2="14" />
+      <Line x1="4" y1="9" x2="20" y2="9" />
+    </Svg>
+  );
+}
+
+export function StopwatchIcon({
+  size = 14,
+  color = colors.muted,
+  strokeWidth = layout.iconStrokeWidth,
+  testID,
+}: IconProps) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      testID={testID}
+      accessibilityRole="image"
+    >
+      <Circle cx="12" cy="13" r="8" />
+      <Path d="M12 9v4l2.5 1.5" />
+      <Line x1="10" y1="2" x2="14" y2="2" />
+      <Line x1="12" y1="2" x2="12" y2="5" />
+    </Svg>
+  );
+}
+
+export function ClockIcon({
+  size = 14,
+  color = colors.muted,
+  strokeWidth = layout.iconStrokeWidth,
+  testID,
+}: IconProps) {
+  return (
+    <Svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={color}
+      strokeWidth={strokeWidth}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      testID={testID}
+      accessibilityRole="image"
+    >
+      <Circle cx="12" cy="12" r="10" />
+      <Path d="M12 6v6l4 2" />
+    </Svg>
+  );
+}

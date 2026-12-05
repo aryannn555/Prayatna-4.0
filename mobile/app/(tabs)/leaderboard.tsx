@@ -1,17 +1,20 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
 import { useRouter } from 'expo-router';
 import Animated, { LinearTransition, useReducedMotion } from 'react-native-reanimated';
-import { colors, radius, spacing, typography, layout } from '@/theme';
+import { colors, radius, spacing, typography, fontFamilies } from '@/theme';
 import {
   Screen,
   Card,
   Badge,
   Chip,
+  CurvedTabs,
+  CrimsonDivider,
   SkeletonCard,
   EmptyState,
   ErrorState,
   LockIcon,
+  StopwatchIcon,
 } from '@/components';
 import { useSession } from '@/features/auth';
 import { useRounds, useLeaderboard, type LeaderboardEntry } from '@/features/leaderboard/api/useLeaderboard';
@@ -27,14 +30,12 @@ export default function LeaderboardScreen() {
   const isOffline = useIsOffline();
   const shouldReduceMotion = useReducedMotion();
 
-  // Route guard: if must_change_password is true, route to change-password
   useEffect(() => {
     if (mustChangePassword) {
       router.replace('/(auth)/change-password');
     }
   }, [mustChangePassword, router]);
 
-  // User profile team lookup
   const [userTeamId, setUserTeamId] = useState<string | null>(null);
   const [userTeamName, setUserTeamName] = useState<string | null>(null);
 
@@ -62,7 +63,6 @@ export default function LeaderboardScreen() {
     };
   }, [user]);
 
-  // Fetch rounds
   const {
     data: rounds,
     isLoading: roundsLoading,
@@ -70,7 +70,6 @@ export default function LeaderboardScreen() {
     refetch: refetchRounds,
   } = useRounds();
 
-  // Find first published round as default
   const defaultRoundId = useMemo(() => {
     if (!rounds || rounds.length === 0) return undefined;
     const published = rounds.find((r) => r.is_published);
@@ -85,7 +84,6 @@ export default function LeaderboardScreen() {
     return rounds.find((r) => r.id === selectedRoundId) ?? null;
   }, [rounds, selectedRoundId]);
 
-  // Fetch leaderboard for selected round
   const {
     data: leaderboard,
     isLoading: leaderboardLoading,
@@ -99,14 +97,25 @@ export default function LeaderboardScreen() {
     await Promise.all([refetchRounds(), refetchLeaderboard()]);
   };
 
-  // Find user's team entry in current leaderboard
   const userTeamEntry = useMemo<LeaderboardEntry | null>(() => {
     if (!leaderboard || !userTeamId) return null;
     return leaderboard.find((item) => item.team_id === userTeamId) ?? null;
   }, [leaderboard, userTeamId]);
 
   const isRoundPublished = Boolean(currentRound?.is_published);
-  const latestPublishedAt = leaderboard && leaderboard.length > 0 ? leaderboard[0].published_at : currentRound?.published_at;
+  const latestPublishedAt =
+    leaderboard && leaderboard.length > 0
+      ? leaderboard[0].published_at
+      : currentRound?.published_at;
+
+  const roundTabs = useMemo(() => {
+    if (!rounds) return [];
+    return rounds.map((r) => ({
+      key: r.id,
+      label: r.is_published ? r.name : `${r.name} · 🔒`,
+      disabled: !r.is_published,
+    }));
+  }, [rounds]);
 
   return (
     <Screen
@@ -124,40 +133,57 @@ export default function LeaderboardScreen() {
       {/* Header */}
       <View style={styles.topHeader}>
         <View style={styles.headerTitles}>
-          <Text style={typography.eyebrow}>PRAYATNA STANDINGS</Text>
-          <Text style={typography.screenTitle}>Leaderboard</Text>
+          <View style={styles.titleRow}>
+            <Text style={typography.screenTitle}>Standings</Text>
+            <Text style={typography.screenSubtitleLight}>4.0</Text>
+          </View>
+          <Text style={typography.eyebrow}>CONSTRUCTORS TIMING BOARD</Text>
         </View>
 
-        {/* Live / Offline Realtime Badge */}
         <Badge
-          label={isRealtimeConnected && !isOffline ? 'LIVE' : 'SAVED'}
+          label={isRealtimeConnected && !isOffline ? 'LIVE TIMING' : 'SAVED'}
           variant={isRealtimeConnected && !isOffline ? 'success' : 'neutral'}
         />
       </View>
 
-      {/* Round Selector Chips */}
+      {/* Round Selector (Connected Curved Tabs for <= 4 rounds, scrollable Chips if more) */}
       {rounds && rounds.length > 0 && (
-        <View style={styles.roundsRow}>
-          {rounds.map((round) => {
-            const isSelected = round.id === selectedRoundId;
-            const isPublished = round.is_published;
+        rounds.length <= 4 ? (
+          <View style={styles.curvedTabsWrapper}>
+            <CurvedTabs
+              tabs={roundTabs}
+              activeKey={selectedRoundId ?? ''}
+              onSelect={(id) => setActiveRoundId(id)}
+              testID="leaderboard-round-tabs"
+            />
+          </View>
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.roundsRow}
+          >
+            {rounds.map((round) => {
+              const isSelected = round.id === selectedRoundId;
+              const isPublished = round.is_published;
 
-            return (
-              <Chip
-                key={round.id}
-                label={`${round.name}${!isPublished ? ' (Unpublished)' : ''}`}
-                active={isSelected}
-                onPress={() => {
-                  if (isPublished) {
-                    setActiveRoundId(round.id);
-                  }
-                }}
-                style={!isPublished ? styles.disabledChip : undefined}
-                icon={!isPublished ? <LockIcon size={14} color={colors.muted} /> : undefined}
-              />
-            );
-          })}
-        </View>
+              return (
+                <Chip
+                  key={round.id}
+                  label={`${round.name}${!isPublished ? ' (Locked)' : ''}`}
+                  active={isSelected}
+                  onPress={() => {
+                    if (isPublished) {
+                      setActiveRoundId(round.id);
+                    }
+                  }}
+                  style={!isPublished ? styles.disabledChip : undefined}
+                  icon={!isPublished ? <LockIcon size={14} color={colors.muted} /> : undefined}
+                />
+              );
+            })}
+          </ScrollView>
+        )
       )}
 
       {/* Loading Skeletons */}
@@ -179,132 +205,162 @@ export default function LeaderboardScreen() {
       )}
 
       {/* Not Published State */}
-      {!roundsLoading && !leaderboardLoading && !roundsError && !leaderboardError && (!isRoundPublished || !leaderboard || leaderboard.length === 0) && (
-        <EmptyState
-          title="Not Published Yet"
-          description="Results will appear here when the organizers publish them. Stay tuned for official evaluations!"
-          icon={<LockIcon size={32} color={colors.muted} />}
-          actionTitle="Refresh Scores"
-          onAction={() => void handleRefresh()}
-          style={styles.mb20}
-        />
-      )}
+      {!roundsLoading &&
+        !leaderboardLoading &&
+        !roundsError &&
+        !leaderboardError &&
+        (!isRoundPublished || !leaderboard || leaderboard.length === 0) && (
+          <EmptyState
+            title="Results Under Steward Review"
+            description="Official standings will appear here once coordinators publish this round's scores."
+            icon={<LockIcon size={32} color={colors.muted} />}
+            actionTitle="Refresh Timing"
+            onAction={() => void handleRefresh()}
+            style={styles.mb20}
+          />
+        )}
 
       {/* Published Leaderboard Content */}
-      {!roundsLoading && !leaderboardLoading && isRoundPublished && leaderboard && leaderboard.length > 0 && (
-        <>
-          {/* Dark 'Your Team' Hero Card */}
-          <Card variant="dark" hero style={styles.heroCard}>
-            <View style={styles.heroHeader}>
-              <Badge label="YOUR TEAM" variant="accent" />
-              {userTeamEntry && userTeamEntry.delta !== 0 && (
-                <DeltaBadge delta={userTeamEntry.delta} />
-              )}
-            </View>
-
-            <Text style={[typography.screenTitle, styles.heroTeamName]} numberOfLines={1}>
-              {userTeamName || (userTeamEntry ? userTeamEntry.team_name : 'Team Not Assigned')}
-            </Text>
-
-            <View style={styles.heroScoreRow}>
-              <View>
-                <Text style={styles.heroMetaLabel}>OFFICIAL RANK</Text>
-                <Text style={typography.bigNumberLarge}>
-                  {userTeamEntry ? `#${String(userTeamEntry.rank).padStart(2, '0')}` : '—'}
-                </Text>
+      {!roundsLoading &&
+        !leaderboardLoading &&
+        isRoundPublished &&
+        leaderboard &&
+        leaderboard.length > 0 && (
+          <>
+            {/* Dark Crimson 'Your Team' Hero Card */}
+            <Card variant="dark" hero style={styles.heroCard}>
+              <View style={styles.heroHeader}>
+                <Badge label="YOUR TEAM GARAGE" variant="accent" />
+                {userTeamEntry && userTeamEntry.delta !== 0 && (
+                  <DeltaBadge delta={userTeamEntry.delta} />
+                )}
               </View>
 
-              <View style={styles.heroScoreBox}>
-                <Text style={styles.heroMetaLabel}>TOTAL SCORE</Text>
-                <Text style={styles.heroScoreValue}>
-                  {userTeamEntry ? `${userTeamEntry.total.toFixed(1)} pts` : 'Pending'}
-                </Text>
+              <Text style={styles.heroTeamName} numberOfLines={1}>
+                {userTeamName || (userTeamEntry ? userTeamEntry.team_name : 'Team Not Assigned')}
+              </Text>
+
+              <View style={styles.heroScoreRow}>
+                <View>
+                  <Text style={styles.heroMetaLabel}>POSITION</Text>
+                  <Text style={styles.heroRankValue}>
+                    {userTeamEntry ? `P${String(userTeamEntry.rank).padStart(2, '0')}` : '—'}
+                  </Text>
+                </View>
+
+                <View style={styles.heroScoreBox}>
+                  <Text style={styles.heroMetaLabel}>TOTAL TELEMETRY</Text>
+                  <Text style={styles.heroScoreValue}>
+                    {userTeamEntry ? `${userTeamEntry.total.toFixed(1)}` : 'Pending'}
+                    {userTeamEntry ? <Text style={styles.heroPtsSuffix}> PTS</Text> : null}
+                  </Text>
+                </View>
               </View>
-            </View>
-          </Card>
-
-          {/* Ranked List Card */}
-          <View style={styles.section}>
-            <Text style={typography.sectionLabel}>OVERALL RANKINGS</Text>
-            <Card style={styles.listCard}>
-              {leaderboard.map((item, index) => {
-                const isUserTeam = item.team_id === userTeamId;
-                const isLast = index === leaderboard.length - 1;
-
-                return (
-                  <Animated.View
-                    key={item.team_id}
-                    layout={shouldReduceMotion ? undefined : LinearTransition.duration(300)}
-                    style={[
-                      styles.rankedRow,
-                      isUserTeam && styles.userTeamRow,
-                      !isLast && !isUserTeam && styles.rowDivider,
-                    ]}
-                  >
-                    {/* Rank Number */}
-                    <View style={styles.rankCol}>
-                      <Text
-                        style={[
-                          styles.rankText,
-                          isUserTeam && styles.userTeamAccentText,
-                        ]}
-                      >
-                        {item.rank}
-                      </Text>
-                    </View>
-
-                    {/* Team Name & Delta */}
-                    <View style={styles.teamInfoCol}>
-                      <View style={styles.teamTitleRow}>
-                        <Text
-                          style={[
-                            typography.cardTitle,
-                            styles.teamNameText,
-                            isUserTeam && styles.userTeamAccentText,
-                          ]}
-                          numberOfLines={1}
-                        >
-                          {item.team_name}
-                        </Text>
-                        <DeltaBadge delta={item.delta} />
-                      </View>
-                      {item.team_track && (
-                        <Text style={styles.trackText} numberOfLines={1}>
-                          {item.team_track}
-                        </Text>
-                      )}
-                    </View>
-
-                    {/* Total Score */}
-                    <View style={styles.scoreCol}>
-                      <Text
-                        style={[
-                          typography.cardTitle,
-                          styles.scoreText,
-                          isUserTeam && styles.userTeamAccentText,
-                        ]}
-                      >
-                        {item.total.toFixed(1)}
-                      </Text>
-                      <Text style={styles.ptsText}>pts</Text>
-                    </View>
-                  </Animated.View>
-                );
-              })}
             </Card>
-          </View>
 
-          {/* Footer Caption */}
-          {latestPublishedAt && (
-            <Text style={styles.footerCaption}>
-              Updated {formatTime24(latestPublishedAt)} · Scores appear when organizers publish
-            </Text>
-          )}
+            {/* Driver-Style Timing Rows (Inspired by Reference Screen 1) */}
+            <View style={styles.section}>
+              <View style={styles.sectionHeaderRow}>
+                <Text style={typography.sectionLabel}>TIMING CLASSIFICATION</Text>
+                <Text style={styles.timingHint}>PTS · DELTA</Text>
+              </View>
 
-          {/* Dev Helper (Active only in __DEV__) */}
-          <DevSnapshotHelper roundId={selectedRoundId} />
-        </>
-      )}
+              <View style={styles.timingList}>
+                {leaderboard.map((item, index) => {
+                  const isUserTeam = item.team_id === userTeamId;
+                  const isLeader = item.rank === 1;
+                  const isLast = index === leaderboard.length - 1;
+
+                  return (
+                    <Animated.View
+                      key={item.team_id}
+                      layout={shouldReduceMotion ? undefined : LinearTransition.duration(300)}
+                      style={[
+                        styles.timingItemCard,
+                        isLeader && styles.leaderRowCard,
+                        isUserTeam && styles.userTeamRowCard,
+                      ]}
+                    >
+                      <View style={styles.timingRowInner}>
+                        {/* Circular Rank Marker (01 in Racing Red, 02/03 in carbon) */}
+                        <View
+                          style={[
+                            styles.rankBadgeCircle,
+                            isLeader && styles.rankBadgeLeader,
+                            isUserTeam && !isLeader && styles.rankBadgeUser,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              styles.rankBadgeText,
+                              (isLeader || isUserTeam) && styles.rankBadgeTextActive,
+                            ]}
+                          >
+                            {String(item.rank).padStart(2, '0')}
+                          </Text>
+                        </View>
+
+                        {/* Team Details + Stopwatch Score */}
+                        <View style={styles.teamInfoCol}>
+                          <View style={styles.teamTopMeta}>
+                            {item.team_track ? (
+                              <Text style={styles.trackText} numberOfLines={1}>
+                                {item.team_track}
+                              </Text>
+                            ) : null}
+                            {isUserTeam && <Badge label="YOU" variant="accent" />}
+                          </View>
+
+                          <View style={styles.teamTitleRow}>
+                            <Text
+                              style={[
+                                styles.teamNameText,
+                                isUserTeam && styles.userTeamAccentText,
+                              ]}
+                              numberOfLines={1}
+                            >
+                              {item.team_name}
+                            </Text>
+                            <DeltaBadge delta={item.delta} />
+                          </View>
+
+                          <View style={styles.stopwatchRow}>
+                            <StopwatchIcon
+                              size={13}
+                              color={isLeader || isUserTeam ? colors.accent : colors.muted}
+                            />
+                            <Text
+                              style={[
+                                styles.scoreTimingText,
+                                (isLeader || isUserTeam) && styles.scoreTimingHighlight,
+                              ]}
+                            >
+                              {item.total.toFixed(1)} pts
+                            </Text>
+                          </View>
+                        </View>
+                      </View>
+
+                      {!isLast && (
+                        <CrimsonDivider intensity={isLeader || isUserTeam ? 'strong' : 'subtle'} />
+                      )}
+                    </Animated.View>
+                  );
+                })}
+              </View>
+            </View>
+
+            {/* Footer Caption */}
+            {latestPublishedAt && (
+              <Text style={styles.footerCaption}>
+                Synced {formatTime24(latestPublishedAt)} · Live race timing classification
+              </Text>
+            )}
+
+            {/* Dev Helper (Active only in __DEV__) */}
+            <DevSnapshotHelper roundId={selectedRoundId} />
+          </>
+        )}
     </Screen>
   );
 }
@@ -328,15 +384,23 @@ const styles = StyleSheet.create({
   topHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing[16],
+    alignItems: 'flex-start',
+    marginBottom: spacing[14],
   },
   headerTitles: {
     flex: 1,
   },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing[8],
+    marginBottom: 4,
+  },
+  curvedTabsWrapper: {
+    marginBottom: spacing[20],
+  },
   roundsRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing[8],
     marginBottom: spacing[20],
   },
@@ -357,14 +421,19 @@ const styles = StyleSheet.create({
     marginBottom: spacing[12],
   },
   heroTeamName: {
-    color: colors.card,
-    marginBottom: spacing[16],
+    fontFamily: fontFamilies.racing,
+    fontSize: 19,
+    lineHeight: 26,
+    color: colors.white,
+    marginBottom: spacing[14],
   },
   heroScoreRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-end',
-    backgroundColor: colors.darkTrack,
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.07)',
     borderRadius: radius.small,
     padding: spacing[14],
   },
@@ -372,95 +441,146 @@ const styles = StyleSheet.create({
     ...typography.caption,
     fontSize: 10,
     color: colors.darkText,
-    letterSpacing: 0.5,
+    letterSpacing: 1,
     marginBottom: spacing[4],
+  },
+  heroRankValue: {
+    fontFamily: fontFamilies.racing,
+    fontSize: 26,
+    lineHeight: 32,
+    color: colors.white,
   },
   heroScoreBox: {
     alignItems: 'flex-end',
   },
   heroScoreValue: {
-    ...typography.cardTitle,
+    fontFamily: fontFamilies.racing,
     fontSize: 22,
-    color: colors.card,
+    lineHeight: 28,
+    color: colors.white,
+  },
+  heroPtsSuffix: {
+    fontFamily: fontFamilies.regular,
+    fontSize: 12,
+    color: colors.muted,
   },
   section: {
     marginBottom: spacing[16],
   },
-  listCard: {
-    padding: 0,
-    overflow: 'hidden',
-  },
-  rankedRow: {
+  sectionHeaderRow: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: spacing[14],
-    paddingHorizontal: spacing[16],
-    minHeight: layout.minTouchTarget,
+    marginBottom: spacing[10],
   },
-  userTeamRow: {
-    backgroundColor: colors.accentSoft,
+  timingHint: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 10,
+    color: colors.muted,
+    letterSpacing: 0.8,
+  },
+  timingList: {
+    gap: spacing[8],
+  },
+  timingItemCard: {
+    backgroundColor: colors.card,
     borderRadius: radius.card,
-    marginHorizontal: spacing[4],
-    marginVertical: spacing[4],
+    overflow: 'hidden',
     borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.04)',
+  },
+  leaderRowCard: {
+    backgroundColor: '#1B1115',
+    borderColor: 'rgba(255, 24, 1, 0.25)',
+  },
+  userTeamRowCard: {
+    backgroundColor: 'rgba(255, 24, 1, 0.10)',
     borderColor: colors.accentBorder,
   },
-  rowDivider: {
-    borderBottomWidth: 1,
-    borderBottomColor: colors.line,
+  timingRowInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing[12],
+    paddingHorizontal: spacing[14],
+    gap: spacing[14],
   },
-  rankCol: {
-    width: 32,
-    alignItems: 'flex-start',
+  rankBadgeCircle: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: colors.cardElevated,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    alignItems: 'center',
     justifyContent: 'center',
   },
-  rankText: {
-    ...typography.cardTitle,
+  rankBadgeLeader: {
+    backgroundColor: colors.accent,
+    borderColor: 'rgba(255, 255, 255, 0.25)',
+  },
+  rankBadgeUser: {
+    borderColor: colors.accent,
+    backgroundColor: 'rgba(255, 24, 1, 0.2)',
+  },
+  rankBadgeText: {
+    fontFamily: fontFamilies.racing,
+    fontSize: 14,
     color: colors.muted,
-    fontSize: 16,
+  },
+  rankBadgeTextActive: {
+    color: colors.white,
   },
   teamInfoCol: {
     flex: 1,
     justifyContent: 'center',
-    paddingHorizontal: spacing[8],
   },
-  teamTitleRow: {
+  teamTopMeta: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing[8],
-  },
-  teamNameText: {
-    color: colors.ink,
+    marginBottom: 2,
   },
   trackText: {
     ...typography.caption,
     color: colors.muted,
     fontSize: 11,
-    marginTop: 2,
   },
-  scoreCol: {
+  teamTitleRow: {
     flexDirection: 'row',
-    alignItems: 'baseline',
-    gap: spacing[4],
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing[8],
   },
-  scoreText: {
-    color: colors.ink,
+  teamNameText: {
+    fontFamily: fontFamilies.semiBold,
     fontSize: 15,
-  },
-  ptsText: {
-    ...typography.caption,
-    color: colors.muted,
-    fontSize: 11,
+    color: colors.white,
+    flex: 1,
   },
   userTeamAccentText: {
-    color: colors.accent,
-    fontFamily: 'Inter_600SemiBold',
+    color: '#FF5C4D',
+  },
+  stopwatchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginTop: 4,
+  },
+  scoreTimingText: {
+    fontFamily: fontFamilies.medium,
+    fontSize: 12,
+    color: colors.darkText,
+    fontVariant: ['tabular-nums'],
+  },
+  scoreTimingHighlight: {
+    color: colors.white,
+    fontFamily: fontFamilies.semiBold,
   },
   footerCaption: {
     ...typography.caption,
     color: colors.muted,
     textAlign: 'center',
-    marginTop: spacing[8],
+    marginTop: spacing[12],
     marginBottom: spacing[16],
   },
   mb20: {
