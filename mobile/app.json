@@ -60,7 +60,8 @@
     },
     "owner": "galeechbalakkk",
     "updates": {
-      "url": "https://u.expo.dev/f981f86a-7c3c-4a6c-a63f-2b8d07ac748e"
+      "url": "https://u.expo.dev/f981f86a-7c3c-4a6c-a63f-2b8d07ac748e",
+      "fallbackToCacheTimeout": 10000
     }
   }
 }

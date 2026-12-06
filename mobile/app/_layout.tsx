@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, AppState } from 'react-native';
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
+import * as Updates from 'expo-updates';
 import {
   useFonts,
   Inter_400Regular,
@@ -36,6 +37,39 @@ function RootNavigator() {
 
   // Setup deep linking handler for foreground, background, and cold start taps
   useNotificationDeepLinking();
+
+  // Check for OTA updates on launch and when app returns to foreground
+  useEffect(() => {
+    if (__DEV__ || !Updates.isEnabled) return;
+
+    let checking = false;
+    async function checkAndApplyOta() {
+      if (checking) return;
+      checking = true;
+      try {
+        const update = await Updates.checkForUpdateAsync();
+        if (update.isAvailable) {
+          await Updates.fetchUpdateAsync();
+          await Updates.reloadAsync();
+        }
+      } catch {
+        // Ignore offline or transient OTA check errors
+      } finally {
+        checking = false;
+      }
+    }
+
+    void checkAndApplyOta();
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        void checkAndApplyOta();
+      }
+    });
+
+    return () => {
+      sub.remove();
+    };
+  }, []);
 
   // Refresh push token on every app start if user is logged in and notifications enabled
   useEffect(() => {
