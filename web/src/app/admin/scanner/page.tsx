@@ -1,6 +1,12 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, {
+  Suspense,
+  useState,
+  useEffect,
+  useRef,
+  useCallback,
+} from 'react';
 import { useSearchParams } from 'next/navigation';
 import { AdminHeader } from '@/components/AdminHeader';
 import { Card } from '@/components/ui/Card';
@@ -30,7 +36,7 @@ import {
 
 type ScannerMode = 'meal' | 'resting';
 
-export default function VolunteerScannerPage() {
+function VolunteerScannerContent() {
   const searchParams = useSearchParams();
   const { showToast } = useToast();
 
@@ -53,6 +59,8 @@ export default function VolunteerScannerPage() {
     stop: () => Promise<void>;
     clear: () => void;
   } | null>(null);
+  const startingRef = useRef(false);
+  const mountedRef = useRef(true);
   const processingRef = useRef(false);
   const modeRef = useRef<ScannerMode>(mode);
   const slotIdRef = useRef<string>(selectedSlotId);
@@ -84,19 +92,28 @@ export default function VolunteerScannerPage() {
 
   const stopCamera = useCallback(async () => {
     if (scannerRef.current) {
-      try {
-        await scannerRef.current.stop();
-        scannerRef.current.clear();
-      } catch {
-        // Ignore stop errors if already stopped
-      }
+      const instance = scannerRef.current;
       scannerRef.current = null;
+      try {
+        await instance.stop();
+      } catch {
+        // Ignore AbortError or stop errors if already stopped
+      }
+      try {
+        instance.clear();
+      } catch {
+        // Ignore clear errors
+      }
     }
-    setCameraActive(false);
+    if (mountedRef.current) {
+      setCameraActive(false);
+    }
   }, []);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       void stopCamera();
     };
   }, [stopCamera]);
@@ -146,9 +163,12 @@ export default function VolunteerScannerPage() {
   );
 
   async function startCamera() {
-    if (cameraActive) return;
+    if (cameraActive || startingRef.current) return;
+    startingRef.current = true;
     try {
       const { Html5Qrcode } = await import('html5-qrcode');
+      if (!mountedRef.current) return;
+
       const qr = new Html5Qrcode('qr-reader-region');
       scannerRef.current = qr;
       processingRef.current = false;
@@ -165,14 +185,24 @@ export default function VolunteerScannerPage() {
           // Per-frame decode misses are expected
         }
       );
+
+      if (!mountedRef.current) {
+        await qr.stop().catch(() => {});
+        return;
+      }
       setCameraActive(true);
     } catch (err) {
+      if (err instanceof Error && err.name === 'AbortError') {
+        return;
+      }
       showToast(
         err instanceof Error
           ? err.message
           : 'Unable to access camera. Check browser permissions.',
         'error'
       );
+    } finally {
+      startingRef.current = false;
     }
   }
 
@@ -449,5 +479,19 @@ export default function VolunteerScannerPage() {
         </form>
       </Card>
     </div>
+  );
+}
+
+export default function VolunteerScannerPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="max-w-3xl mx-auto p-6 text-sm text-muted">
+          Loading QR scanner...
+        </div>
+      }
+    >
+      <VolunteerScannerContent />
+    </Suspense>
   );
 }

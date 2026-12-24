@@ -67,7 +67,14 @@ export async function getMealSlotsWithCounts(): Promise<MealSlotWithCount[]> {
     .order('day', { ascending: true })
     .order('sort_order', { ascending: true });
 
-  if (slotsError) throw slotsError;
+  if (slotsError) {
+    if (slotsError.code === 'PGRST205') {
+      throw new Error(
+        'Pass tables not found. Please run supabase/migrations/20261224000001_passes_and_resting_room.sql in your Supabase SQL Editor.'
+      );
+    }
+    throw slotsError;
+  }
 
   const { data: claims, error: claimsError } = await supabaseAdmin
     .from('meal_claims')
@@ -192,7 +199,14 @@ export async function getActiveRestingOverview(): Promise<{
 
   if (teamsError) throw teamsError;
   if (participantsError) throw participantsError;
-  if (passesError) throw passesError;
+  if (passesError) {
+    if (passesError.code === 'PGRST205') {
+      throw new Error(
+        'Resting room table not found. Please run supabase/migrations/20261224000001_passes_and_resting_room.sql in your Supabase SQL Editor.'
+      );
+    }
+    throw passesError;
+  }
 
   const teamMap = new Map(
     (teams ?? []).map((t) => [t.id, { name: t.name, room: t.room }])

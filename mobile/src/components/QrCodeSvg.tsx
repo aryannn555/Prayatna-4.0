@@ -1,7 +1,16 @@
 import React, { useMemo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
-import QRCode from 'qrcode';
+import type { QRCode as QRCodeType } from 'qrcode';
+
+// Use core pure-JS module directly so React Native never loads Node/DOM renderers (pngjs/fs/canvas)
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const QRCodeCore = require('qrcode/lib/core/qrcode') as {
+  create: (
+    text: string,
+    options?: { errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H' }
+  ) => QRCodeType;
+};
 
 export interface QrCodeSvgProps {
   value: string;
@@ -20,7 +29,7 @@ export function QrCodeSvg({
   backgroundColor = '#FFFFFF',
 }: QrCodeSvgProps) {
   const { pathData, moduleCount } = useMemo(() => {
-    const qr = QRCode.create(value || 'prayatna4', {
+    const qr = QRCodeCore.create(value || 'prayatna4', {
       errorCorrectionLevel: 'M',
     });
     const count = qr.modules.size;
