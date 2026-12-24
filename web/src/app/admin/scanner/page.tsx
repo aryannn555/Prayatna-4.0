@@ -112,8 +112,21 @@ function VolunteerScannerContent() {
 
   useEffect(() => {
     mountedRef.current = true;
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      if (
+        event.reason &&
+        typeof event.reason === 'object' &&
+        'name' in event.reason &&
+        (event.reason as { name?: string }).name === 'AbortError'
+      ) {
+        event.preventDefault();
+      }
+    };
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+
     return () => {
       mountedRef.current = false;
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
       void stopCamera();
     };
   }, [stopCamera]);
