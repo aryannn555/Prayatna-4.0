@@ -349,11 +349,13 @@ function VolunteerScannerContent() {
           )}
         </div>
 
-        <div
-          id="qr-reader-region"
-          className="w-full min-h-[260px] rounded-xl overflow-hidden bg-[#0E1016] flex items-center justify-center text-xs text-white/60"
-        >
-          {!cameraActive && 'Tap "Start Camera" to scan participant QR codes'}
+        <div className="relative w-full min-h-[260px] rounded-xl overflow-hidden bg-[#0E1016] flex items-center justify-center">
+          <div id="qr-reader-region" className="w-full" />
+          {!cameraActive && (
+            <p className="pointer-events-none absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-white/60">
+              Tap &quot;Start Camera&quot; to scan participant QR codes
+            </p>
+          )}
         </div>
 
         {/* Scan Result Banner */}
