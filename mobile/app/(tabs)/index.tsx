@@ -300,6 +300,25 @@ export default function HomeScreen() {
               </View>
             )}
           </Card>
+
+          <Card
+            variant="tinted"
+            onPress={() => router.push('/passes')}
+            style={{ marginTop: spacing[10] }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing[12] }}>
+              <View style={{ flex: 1 }}>
+                <Badge label="QR PASSES" variant="accent" />
+                <Text style={[typography.cardTitle, { marginTop: spacing[8] }]}>
+                  Pit Fuel & Resting Room
+                </Text>
+                <Text style={[typography.caption, { color: colors.muted, marginTop: spacing[4] }]}>
+                  Show your QR for meals & 2-at-table resting room entry
+                </Text>
+              </View>
+              <ChevronRightIcon size={18} color={colors.accent} />
+            </View>
+          </Card>
         </View>
       )}
 

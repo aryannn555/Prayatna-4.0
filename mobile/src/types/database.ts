@@ -21,6 +21,8 @@ export type PushPlatform = 'ios' | 'android' | 'web';
 
 export type UserRole = 'participant' | 'judge' | 'admin';
 
+export type MealType = 'breakfast' | 'lunch' | 'high_tea' | 'dinner';
+
 export interface Database {
   public: {
     Tables: {
@@ -618,6 +620,116 @@ export interface Database {
           },
         ];
       };
+      meal_slots: {
+        Row: {
+          id: string;
+          day: number;
+          meal_type: MealType;
+          label: string;
+          is_enabled: boolean;
+          sort_order: number;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          day: number;
+          meal_type: MealType;
+          label: string;
+          is_enabled?: boolean;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          day?: number;
+          meal_type?: MealType;
+          label?: string;
+          is_enabled?: boolean;
+          sort_order?: number;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
+      meal_claims: {
+        Row: {
+          id: string;
+          meal_slot_id: string;
+          user_id: string;
+          claimed_by: string | null;
+          claimed_at: string;
+        };
+        Insert: {
+          id?: string;
+          meal_slot_id: string;
+          user_id: string;
+          claimed_by?: string | null;
+          claimed_at?: string;
+        };
+        Update: {
+          id?: string;
+          meal_slot_id?: string;
+          user_id?: string;
+          claimed_by?: string | null;
+          claimed_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'meal_claims_meal_slot_id_fkey';
+            columns: ['meal_slot_id'];
+            referencedRelation: 'meal_slots';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'meal_claims_user_id_fkey';
+            columns: ['user_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      resting_passes: {
+        Row: {
+          id: string;
+          user_id: string;
+          team_id: string;
+          admitted_at: string;
+          admitted_by: string | null;
+          exited_at: string | null;
+          exited_by: string | null;
+        };
+        Insert: {
+          id?: string;
+          user_id: string;
+          team_id: string;
+          admitted_at?: string;
+          admitted_by?: string | null;
+          exited_at?: string | null;
+          exited_by?: string | null;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          team_id?: string;
+          admitted_at?: string;
+          admitted_by?: string | null;
+          exited_at?: string | null;
+          exited_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'resting_passes_user_id_fkey';
+            columns: ['user_id'];
+            referencedRelation: 'profiles';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'resting_passes_team_id_fkey';
+            columns: ['team_id'];
+            referencedRelation: 'teams';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
     };
     Views: {
       next_reveal: {
@@ -687,6 +799,24 @@ export interface Database {
           judge_score: number | null;
           team_average: number | null;
         }[];
+      };
+      get_my_team_resting_status: {
+        Args: Record<PropertyKey, never>;
+        Returns: Json;
+      };
+      scan_meal_pass: {
+        Args: {
+          p_user_id: string;
+          p_meal_slot_id: string;
+        };
+        Returns: Json;
+      };
+      scan_resting_pass: {
+        Args: {
+          p_user_id: string;
+          p_action?: string;
+        };
+        Returns: Json;
       };
     };
     Enums: {

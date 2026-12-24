@@ -140,6 +140,7 @@ function RootNavigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="styleguide" />
         <Stack.Screen name="announcements" />
+        <Stack.Screen name="passes" />
       </Stack>
     </View>
   );

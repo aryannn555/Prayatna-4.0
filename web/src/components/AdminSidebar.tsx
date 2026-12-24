@@ -14,6 +14,9 @@ import {
   Bus,
   Users2,
   LogOut,
+  Utensils,
+  BedDouble,
+  QrCode,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
@@ -29,6 +32,9 @@ const navItems = [
   { name: 'Problem statements', href: '/admin/problems', icon: FileCode2 },
   { name: 'Announcements', href: '/admin/announcements', icon: Bell },
   { name: 'Bus routes', href: '/admin/bus', icon: Bus },
+  { name: 'Meal passes', href: '/admin/meals', icon: Utensils },
+  { name: 'Resting room', href: '/admin/resting', icon: BedDouble },
+  { name: 'QR Scanner', href: '/admin/scanner', icon: QrCode },
 ];
 
 export function AdminSidebar() {
